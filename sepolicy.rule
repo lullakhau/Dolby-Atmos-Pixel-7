@@ -1,0 +1,32 @@
+# Pixel 7 (gs201) + Android 16 (Lunaris AOSP v3.15) + KernelSU Next SELinux rules
+# Moto Edge 30 Ultra DAX3_3.8.5.20_r1 pure 64-bit DSP — zero priv-app / daxservice_app rules!
+
+# Allow KernelSU Next (su/ksu) & Magisk domains to host vendor.dolby.hardware.dms@2.0-service
+allow su default_android_hwservice hwservice_manager { add find }
+allow ksu default_android_hwservice hwservice_manager { add find }
+allow magisk default_android_hwservice hwservice_manager { add find }
+allow su vendor_data_file dir { create read write open add_name remove_name search getattr setattr }
+allow su vendor_data_file file { create read write open getattr setattr unlink lock }
+allow ksu vendor_data_file dir { create read write open add_name remove_name search getattr setattr }
+allow ksu vendor_data_file file { create read write open getattr setattr unlink lock }
+allow magisk vendor_data_file dir { create read write open add_name remove_name search getattr setattr }
+allow magisk vendor_data_file file { create read write open getattr setattr unlink lock }
+
+# hwservice_manager lookup for audio HAL, audioserver, AND our Dolby Atmos QS companion app
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } default_android_hwservice hwservice_manager find
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } hal_dms_hwservice hwservice_manager find
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } dms_hwservice hwservice_manager find
+
+# Binder IPC between Audio HAL / audioserver / Dolby Atmos app and DMS daemon
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } su binder { call transfer }
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } ksu binder { call transfer }
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } magisk binder { call transfer }
+allow { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } hal_dms_default binder { call transfer }
+allow { su ksu magisk hal_dms_default } { hal_audio_default audioserver untrusted_app untrusted_app_29 untrusted_app_27 platform_app system_app } binder { call transfer }
+
+# Audio HAL / audioserver access to Dolby tuning DB, props, and vendor libs
+allow { hal_audio_default audioserver } { vendor_default_prop audio_config_prop audio_prop vendor_audio_prop } file { read open getattr map }
+allow { hal_audio_default audioserver } vendor_dolby_loglevel_prop file { read open getattr }
+allow { hal_audio_default audioserver } vendor_data_file dir { search read write open add_name remove_name getattr }
+allow { hal_audio_default audioserver } vendor_data_file file { create read write open getattr setattr lock unlink }
+allow { hal_audio_default audioserver } vendor_file file { read open getattr execute map }

@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Dolby Atmos · PikaBhau</title>
+<style>
+  :root {
+    --bg: #141316;
+    --surface: #1F1E22;
+    --surface-high: #2B2A2F;
+    --card-dim: #333136;
+    --card-dim-press: #3E3C42;
+    --accent: #B1CAFF;
+    --accent-bright: #C9DCFF;
+    --accent-deep: #8BAEF8;
+    --on-accent: #0B214C;
+    --on-accent-sub: #1F396C;
+    --text: #EDE8E1;
+    --text-sub: #AAA59F;
+    --divider: rgba(255, 255, 255, 0.10);
+    --stroke: rgba(255, 255, 255, 0.05);
+    --switch-off-track: #3B393E;
+    --switch-off-thumb: #95908C;
+    --ok: #7EE7A8;
+    --warn: #FFD27D;
+    --err: #FF9494;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Google Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bot) + 104px);
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* ── Top Header ── */
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 6px 4px 16px;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.12;
+    color: var(--text);
+  }
+  .brand .sub {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .route-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(177, 202, 255, 0.14);
+    color: var(--accent);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s var(--ease), transform 0.12s var(--ease), color 0.18s var(--ease);
+  }
+  .icon-btn:active { background: rgba(255,255,255,0.12); transform: scale(0.92); }
+  .icon-btn.pwr-on { color: var(--accent); }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  /* ── Hero Card (Material 3 Expressive) ── */
+  .hero {
+    position: relative;
+    border-radius: 30px;
+    padding: 22px 22px 20px;
+    min-height: 172px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    cursor: pointer;
+    background: linear-gradient(135deg, #27272C 0%, #2E2E35 100%);
+    border: 1px solid var(--stroke);
+    transition: background 0.35s var(--ease), transform 0.15s var(--ease), box-shadow 0.35s var(--ease);
+    margin-bottom: 16px;
+  }
+  .hero:active { transform: scale(0.985); }
+  .hero.on {
+    background: linear-gradient(128deg, #8DAFF9 0%, #BDD3FF 54%, #95B6FF 100%);
+    border-color: rgba(255,255,255,0.28);
+    box-shadow: 0 18px 46px rgba(139, 174, 248, 0.22);
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+  .dolby-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .hero.on .dolby-badge {
+    background: rgba(11, 33, 76, 0.08);
+    color: var(--on-accent);
+  }
+  .dolby-badge svg { width: 26px; height: 26px; }
+
+  .ipc-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.07);
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s var(--ease);
+  }
+  .hero.on .ipc-tag {
+    background: rgba(11, 33, 76, 0.10);
+    color: var(--on-accent);
+  }
+  .ipc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-sub);
+  }
+  .hero.on .ipc-dot {
+    background: var(--on-accent);
+    box-shadow: 0 0 0 3px rgba(11,33,76,0.16);
+  }
+
+  /* Centered Animated Capsule Dot-Matrix Visualizer */
+  .wave-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, 2vw, 11px);
+    padding: 0 72px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .wbar {
+    width: clamp(5px, 1.3vw, 9px);
+    border-radius: 99px;
+    height: 8px;
+    background: rgba(255,255,255,0.14);
+    transition: background 0.35s var(--ease), height 0.35s var(--ease);
+  }
+  .hero.on .wbar {
+    background: rgba(255, 255, 255, 0.56);
+    animation: wavePulse var(--dur, 1.6s) ease-in-out var(--delay, 0s) infinite alternate;
+  }
+  @keyframes wavePulse {
+    0%   { height: var(--minh, 8px); opacity: 0.42; }
+    100% { height: var(--maxh, 46px); opacity: 0.92; }
+  }
+
+  .hero-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    gap: 12px;
+  }
+  .hero-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text);
+    transition: color 0.3s var(--ease);
+  }
+  .hero.on .hero-title { color: var(--on-accent); }
+  .hero-state {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sub);
+    margin-top: 2px;
+    transition: color 0.3s var(--ease);
+  }
+  .hero.on .hero-state { color: var(--on-accent-sub); }
+
+  /* ── M3 Expressive Switches ── */
+  .m3-switch {
+    position: relative;
+    width: 52px;
+    height: 32px;
+    border-radius: 99px;
+    background: var(--switch-off-track);
+    border: 2px solid #76727A;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.22s var(--ease), border-color 0.22s var(--ease);
+    display: inline-flex;
+    align-items: center;
+  }
+  .m3-switch .thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #C7C2BD;
+    color: #2B2A2E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(4px);
+    transition: transform 0.24s var(--ease), width 0.18s var(--ease), height 0.18s var(--ease), background 0.22s var(--ease);
+  }
+  .m3-switch .thumb svg { width: 12px; height: 12px; stroke-width: 2.8; }
+  .m3-switch.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .m3-switch.on .thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--on-accent);
+    color: var(--accent);
+    transform: translateX(22px);
+  }
+  .hero .m3-switch.on {
+    background: rgba(11, 33, 76, 0.22);
+    border-color: rgba(11, 33, 76, 0.22);
+  }
+  .hero .m3-switch.on .thumb {
+    background: var(--on-accent);
+    color: var(--accent-bright);
+  }
+  .hero .m3-switch:not(.on) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.28);
+  }
+
+  /* ── Section Container Cards ── */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--stroke);
+    border-radius: 28px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-head-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .head-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .head-badge svg { width: 18px; height: 18px; }
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .section-desc {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.42;
+    margin: -4px 0 14px;
+  }
+
+  /* ── Active Full-Width Profile Banner ── */
+  .active-profile {
+    width: 100%;
+    border: none;
+    border-radius: 22px;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.14s var(--ease), filter 0.2s var(--ease);
+  }
+  .active-profile.bypassed {
+    background: var(--surface-high);
+    color: var(--text-sub);
+  }
+  .active-profile:active { transform: scale(0.985); }
+  .ap-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ap-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: rgba(11, 33, 76, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .active-profile.bypassed .ap-icon { background: rgba(255,255,255,0.06); }
+  .ap-icon svg { width: 20px; height: 20px; }
+  .ap-name { font-size: 15.5px; font-weight: 600; line-height: 1.2; }
+  .ap-desc { font-size: 12.5px; opacity: 0.78; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--on-accent);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .active-profile.bypassed .ap-check { background: rgba(255,255,255,0.12); color: var(--text-sub); }
+  .ap-check svg { width: 14px; height: 14px; }
+
+  /* ── 3-Column Profile Grid (Xiaomi Pad 7 style) ── */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .p-tile {
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: var(--card-dim);
+    color: var(--text);
+    padding: 13px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s var(--ease), transform 0.12s var(--ease), border-color 0.2s var(--ease);
+  }
+  .p-tile:active { background: var(--card-dim-press); transform: scale(0.96); }
+  .p-tile.selected {
+    background: rgba(177, 202, 255, 0.16);
+    border-color: rgba(177, 202, 255, 0.45);
+    color: var(--accent-bright);
+  }
+  .p-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .p-tile.selected .p-ico { background: rgba(177, 202, 255, 0.22); color: var(--accent); }
+  .p-ico svg { width: 17px; height: 17px; }
+  .p-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+
+  .more-toggle {
+    margin-top: 10px;
+    width: 100%;
+    border: none;
+    background: rgba(255,255,255,0.04);
+    color: var(--text-sub);
+    border-radius: 14px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .more-toggle:active { background: rgba(255,255,255,0.09); }
+  .extra-grid { margin-top: 9px; display: none; }
+  .extra-grid.open { display: grid; }
+
+  /* ── Per-App / Toggle Rows ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+  }
+  .toggle-info { min-width: 0; }
+  .toggle-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .toggle-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; line-height: 1.35; }
+  .divider { height: 1px; background: var(--divider); margin: 2px 0; }
+
+  .pill-btn {
+    width: 100%;
+    border: none;
+    border-radius: 99px;
+    padding: 14px 18px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.14s var(--ease), opacity 0.2s var(--ease);
+  }
+  .pill-btn:active { transform: scale(0.98); opacity: 0.92; }
+  .pill-btn.secondary {
+    background: var(--card-dim);
+    color: var(--text);
+  }
+  .pill-btn svg { width: 18px; height: 18px; }
+
+  /* ── Audio / EQ Tab ── */
+  .seg-row {
+    display: flex;
+    background: #18171B;
+    border-radius: 99px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    border-radius: 99px;
+    padding: 9px 10px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .seg-btn.active { background: var(--accent); color: var(--on-accent); }
+
+  .eq-scroll {
+    overflow-x: auto;
+    padding: 6px 2px 10px;
+    scrollbar-width: none;
+  }
+  .eq-scroll::-webkit-scrollbar { display: none; }
+  .eq-bars {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(38px, 1fr));
+    gap: 6px;
+    min-width: 390px;
+  }
+  .eq-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .eq-db { font-size: 10px; font-weight: 600; color: var(--accent); min-height: 14px; }
+  .eq-track {
+    position: relative;
+    width: 100%;
+    height: 148px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .eq-track::before {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 128px;
+    border-radius: 99px;
+    background: var(--card-dim);
+  }
+  .eq-track input[type=range] {
+    width: 128px;
+    height: 28px;
+    transform: rotate(-90deg);
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .eq-track input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  .eq-hz { font-size: 10px; color: var(--text-sub); font-weight: 500; }
+
+  .slider-block { padding: 10px 0; }
+  .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; }
+  .slider-val { color: var(--accent); font-size: 12.5px; font-weight: 600; }
+  .m3-slider {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--card-dim);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  .m3-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    cursor: pointer;
+  }
+
+  /* ── Diagnostics Grid ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-box {
+    background: #18171B;
+    border-radius: 16px;
+    padding: 11px 12px;
+    border: 1px solid var(--stroke);
+  }
+  .stat-k { font-size: 11px; color: var(--text-sub); }
+  .stat-v { font-size: 13.5px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+
+  .diag-out {
+    display: none;
+    margin-top: 10px;
+    background: #0F0E11;
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #D2DCEB;
+    white-space: pre-wrap;
+    max-height: 240px;
+    overflow-y: auto;
+    user-select: text;
+  }
+
+  .dev-banner {
+    background: linear-gradient(135deg, rgba(177,202,255,0.16), rgba(177,202,255,0.06));
+    border: 1px solid rgba(177,202,255,0.22);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dev-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dev-name { font-size: 16px; font-weight: 700; color: var(--text); }
+  .dev-meta { font-size: 12px; color: var(--text-sub); margin-top: 2px; line-height: 1.38; }
+
+  /* ── Tab Panels ── */
+  .tab-panel { display: none; animation: fadeIn 0.22s var(--ease); }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Floating Centered Pill Bottom Nav (exact match!) ── */
+  .nav-float {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bot) + 16px);
+    transform: translateX(-50%);
+    background: rgba(38, 37, 42, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 99px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    z-index: 50;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.22s var(--ease), color 0.22s var(--ease), padding 0.22s var(--ease);
+  }
+  .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .nav-item .nav-lbl { display: none; }
+  .nav-item.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0 18px;
+  }
+  .nav-item.active .nav-lbl { display: inline; }
+
+  /* ── Modals / Bottom Sheets ── */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    padding-bottom: calc(var(--safe-bot) + 16px);
+    z-index: 100;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 580px;
+    max-height: 84vh;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 30px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.24s var(--ease);
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sheet-title { font-size: 19px; font-weight: 600; }
+  .search-inp {
+    width: 100%;
+    border: 1px solid var(--divider);
+    background: #161519;
+    color: var(--text);
+    border-radius: 16px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .search-inp:focus { border-color: var(--accent); }
+  .app-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+  .app-row {
+    background: var(--surface-high);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .app-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(177,202,255,0.16);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .app-ico img { width: 100%; height: 100%; object-fit: cover; }
+  .app-meta { flex: 1; min-width: 0; }
+  .app-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-pkg { font-size: 11px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-sel {
+    border: 1px solid var(--divider);
+    background: #1C1B20;
+    color: var(--accent);
+    border-radius: 12px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+    max-width: 128px;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 14px);
+    transform: translate(-50%, -120%);
+    background: #2C2B31;
+    color: var(--text);
+    border: 1px solid rgba(177,202,255,0.28);
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+    opacity: 0;
+    z-index: 200;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 390px) {
+    .profile-grid { grid-template-columns: repeat(2, 1fr); }
+    .wave-wrap { padding: 0 58px; }
+  }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Dolby Atmos</h1>
+      <div class="sub">
+        <span>Experience immersive audio</span>
+        <span class="route-pill" id="routePill">Speaker</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="infoBtn" title="About & Developer">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </button>
+      <button class="icon-btn" id="pwrBtn" title="Toggle Dolby Atmos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═════════ TAB 1: HOME ═════════ -->
+  <section class="tab-panel active" id="tab-home">
+    <!-- Luminous Periwinkle Hero Card -->
+    <div class="hero on" id="heroCard" role="button" tabindex="0">
+      <div class="hero-top">
+        <div class="dolby-badge">
+          <!-- Crisp Dolby double-D emblem -->
+          <svg viewBox="0 0 36 24" fill="currentColor">
+            <path d="M0 2h6.8c5.5 0 9.6 4.4 9.6 10s-4.1 10-9.6 10H0V2zm36 0h-6.8c-5.5 0-9.6 4.4-9.6 10s4.1 10 9.6 10H36V2z"/>
+          </svg>
+        </div>
+        <span class="ipc-tag" id="engineBadge"><span class="ipc-dot"></span><span id="engineBadgeTxt">Gapless</span></span>
+      </div>
+
+      <div class="wave-wrap" id="waveWrap"></div>
+
+      <div class="hero-bottom">
+        <div>
+          <div class="hero-title">Use Dolby Atmos</div>
+          <div class="hero-state" id="heroState">On · Dynamic</div>
+        </div>
+        <div class="m3-switch on" id="masterSwitch"><div class="thumb" id="masterThumb"></div></div>
+      </div>
+    </div>
+
+    <!-- Choose a profile -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 15a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 15a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </div>
+          <div class="section-title">Choose a profile</div>
+        </div>
+      </div>
+
+      <button class="active-profile" id="activeBanner">
+        <div class="ap-left">
+          <div class="ap-icon" id="apIcon"></div>
+          <div>
+            <div class="ap-name" id="apName">Dynamic</div>
+            <div class="ap-desc" id="apDesc">Automatically adapts to your audio</div>
+          </div>
+        </div>
+        <div class="ap-check" id="apCheck">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>
+        </div>
+      </button>
+
+      <div class="profile-grid" id="primaryGrid"></div>
+
+      <button class="more-toggle" id="moreToggle">
+        <span id="moreToggleTxt">More studio presets</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="profile-grid extra-grid" id="extraGrid"></div>
+    </div>
+
+    <!-- Per-App Audio Profiles -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></svg>
+          </div>
+          <div class="section-title">Per-App Audio Profiles</div>
+        </div>
+        <span class="route-pill" id="appCountPill">0 apps</span>
+      </div>
+      <div class="section-desc">Assign different audio profiles to individual apps for optimized sound based on content type</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Auto-switch profiles</div>
+        </div>
+        <div class="m3-switch" id="autoSwitchToggle"><div class="thumb"></div></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Per-device audio memory</div>
+          <div class="toggle-sub">Remember Dolby settings for each audio device (headphones, speakers, Bluetooth)</div>
+        </div>
+        <div class="m3-switch" id="devMemToggle"><div class="thumb"></div></div>
+      </div>
+
+      <button class="pill-btn" id="manageAppsBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></svg>
+        <span>Manage App Profiles</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═════════ TAB 2: AUDIO / EQ ═════════ -->
+  <section class="tab-panel" id="tab-audio">
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+          </div>
+          <div class="section-title">Graphic Equalizer</div>
+        </div>
+        <button class="route-pill" id="flatEqBtn" style="border:none;cursor:pointer">Flatten</button>
+      </div>
+
+      <div class="seg-row" id="endpointSeg">
+        <button class="seg-btn active" data-ep="both">All Outputs</button>
+        <button class="seg-btn" data-ep="speaker">Speaker</button>
+        <button class="seg-btn" data-ep="headphone">Headphones</button>
+      </div>
+
+      <div class="eq-scroll">
+        <div class="eq-bars" id="eqBars"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/></svg>
+          </div>
+          <div class="section-title">Spatial &amp; Bass Engine</div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Bass Enhancer</div><div class="toggle-sub">Deep punchy low-end extension</div></div>
+        <div class="m3-switch on" id="swBass"><div class="thumb"></div></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Bass Boost</span><span class="slider-val" id="valBass">16.0 dB</span></div>
+        <input type="range" class="m3-slider" id="slBass" min="0" max="384" step="8" value="256">
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Virtual Bass</div><div class="toggle-sub">Psychoacoustic sub-bass harmonics for speakers</div></div>
+        <div class="m3-switch on" id="swVBass"><div class="thumb"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Surround Virtualizer</div><div class="toggle-sub">Wide 3D Dolby Atmos soundstage</div></div>
+        <div class="m3-switch on" id="swVirt"><div class="thumb"></div></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Stereo Widening</span><span class="slider-val" id="valWiden">96</span></div>
+        <input type="range" class="m3-slider" id="slWiden" min="0" max="160" step="4" value="96">
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Dialogue Enhancer</div><div class="toggle-sub">Crystal-clear vocals and speech</div></div>
+        <div class="m3-switch on" id="swDlg"><div class="thumb"></div></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Dialogue Level</span><span class="slider-val" id="valDlg">7 / 16</span></div>
+        <input type="range" class="m3-slider" id="slDlg" min="0" max="16" step="1" value="7">
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Volume Leveler</div><div class="toggle-sub">Consistent punchy loudness across apps</div></div>
+        <div class="m3-switch on" id="swVL"><div class="thumb"></div></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Loudness Lift</span><span class="slider-val" id="valCalib">+3.0 dB</span></div>
+        <input type="range" class="m3-slider" id="slCalib" min="0" max="96" step="4" value="48">
+      </div>
+      <div class="divider"></div>
+      <div class="section-desc" style="margin:10px 0 8px">Intelligent EQ Tone</div>
+      <div class="seg-row" id="ieqSeg">
+        <button class="seg-btn" data-ieq="1">Detailed</button>
+        <button class="seg-btn active" data-ieq="2">Balanced</button>
+        <button class="seg-btn" data-ieq="3">Warm</button>
+      </div>
+
+      <button class="pill-btn" id="applyCustomBtn">Apply Custom Tuning</button>
+    </div>
+  </section>
+
+  <!-- ═════════ TAB 3: SETTINGS & DIAGNOSTICS ═════════ -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          </div>
+          <div class="section-title">Quick Settings &amp; Engine</div>
+        </div>
+      </div>
+
+      <button class="pill-btn" id="qsActionBtn" style="margin-top:0">Add Dolby Tile to Quick Settings</button>
+
+      <div class="toggle-row" style="margin-top:6px">
+        <div class="toggle-info">
+          <div class="toggle-title">Legacy HAL restart on switch</div>
+          <div class="toggle-sub">Off = instant gapless switching (recommended). Only enable if your ROM ignores live Binder IPC.</div>
+        </div>
+        <div class="m3-switch" id="legacyReloadToggle"><div class="thumb"></div></div>
+      </div>
+      <div class="divider"></div>
+
+      <button class="pill-btn secondary" id="reloadHalBtn">Force Reload Audio HAL (Apply XML)</button>
+      <button class="pill-btn secondary" id="diagBtn">Run Live Diagnostics</button>
+      <button class="pill-btn secondary" id="resetBtn">Reset to Dynamic Default</button>
+      <button class="pill-btn secondary" id="rearmBtn" style="display:none;color:var(--warn)">Clear Safe Mode &amp; Re-Arm</button>
+      <div class="diag-out" id="diagOut"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="section-title">System Status</div>
+        </div>
+        <button class="route-pill" id="refreshBtn" style="border:none;cursor:pointer">Refresh</button>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+
+    <div class="dev-banner">
+      <div class="dev-avatar">P</div>
+      <div>
+        <div class="dev-name">Developed by PikaBhau</div>
+        <div class="dev-meta">Dolby Atmos 64-bit Studio v6.0.0<br>Pixel 7 (panther/gs201) · Lunaris AOSP v3.15 (Android 16)</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Centered Floating Pill Bottom Nav -->
+<nav class="nav-float" aria-label="Primary navigation">
+  <button class="nav-item active" data-tab="home">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L3 10.6v9.9a1 1 0 0 0 1 1h5.8v-6.2h4.4v6.2H20a1 1 0 0 0 1-1v-9.9L12 3.2z"/></svg>
+    <span class="nav-lbl">Home</span>
+  </button>
+  <button class="nav-item" data-tab="audio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3.5v17M16 7v10M20 10v4"/></svg>
+    <span class="nav-lbl">Audio</span>
+  </button>
+  <button class="nav-item" data-tab="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+    <span class="nav-lbl">Settings</span>
+  </button>
+</nav>
+
+<!-- Info Modal -->
+<div class="backdrop" id="infoModal">
+  <div class="sheet" style="max-width:440px">
+    <div class="sheet-head">
+      <div class="sheet-title">About Dolby Atmos</div>
+      <button class="icon-btn" onclick="closeModal('infoModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="dev-banner" style="margin-bottom:14px">
+      <div class="dev-avatar">P</div>
+      <div>
+        <div class="dev-name">PikaBhau</div>
+        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v6.0.0</div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--text-sub);line-height:1.55;margin-bottom:10px">
+      Pure 64-bit Dolby Atmos DAX3 DSP module for <b style="color:var(--text)">Google Pixel 7</b> on <b style="color:var(--text)">Lunaris AOSP v3.15 (Android 16)</b> with zero <code style="color:var(--accent)">/system/priv-app</code> footprint.
+      <br><br>
+      <b style="color:var(--text)">Engine:</b> <span id="aboutEngine">Live Gapless AudioEffect IPC</span><br>
+      <b style="color:var(--text)">DSP Base:</b> DAX3 3.8.5.20 (Moto Edge 30 Ultra @ShadoV90 64-bit) + Live Punch FX Engine
+    </div>
+    <button class="pill-btn" onclick="closeModal('infoModal')">Done</button>
+  </div>
+</div>
+
+<!-- Manage App Profiles Sheet -->
+<div class="backdrop" id="appsModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">Manage App Profiles</div>
+      <button class="icon-btn" onclick="closeModal('appsModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <input class="search-inp" id="appSearch" placeholder="Search apps..." autocomplete="off">
+    <div class="app-list" id="appList"></div>
+    <button class="pill-btn" id="saveAppsBtn">Save App Profiles</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MOD = '/data/adb/modules/DolbyAtmosPixel7';
+  const CTL = `${MOD}/dolby_ctl.sh`;
+  const IS_NATIVE = typeof window.DolbyNative !== 'undefined';
+  const IS_KSU = typeof window.ksu !== 'undefined' && typeof window.ksu.exec === 'function';
+
+  const ICONS = {
+    dynamic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm6 11l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z"/></svg>',
+    movie:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4h-4z"/></svg>',
+    music:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.5a4 4 0 1 0 2 3.5V7h5V3h-7z"/></svg>',
+    game:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2l-1.8-2H9l-1.8 2A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4zm2 3v1H7v1.5h1v1h1.5v-1h1V12h-1v-1H8zm7.5 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>',
+    work:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h4V6a2 2 0 0 1 2-2zm0 4h4V6h-4v2z"/></svg>',
+    casual:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V6zm12 2h2a2 2 0 0 1 0 4h-2V8zM4 20h14v1.5H4V20z"/></svg>',
+    mood:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+    bass:    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-7a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 12 5z"/></svg>',
+    concert: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zm6 9a6 6 0 0 1-5 5.9V20h3v2H8v-2h3v-3.1A6 6 0 0 1 6 11h2a4 4 0 0 0 8 0h2z"/></svg>',
+    night:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>',
+    flat:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h18M7 7v10M17 7v10"/></svg>',
+    custom:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="17" r="2"/></svg>'
+  };
+
+  const PROFILES = [
+    { id: 'dynamic', name: 'Dynamic',      desc: 'Automatically adapts to your audio', primary: true },
+    { id: 'movie',   name: 'Movie/Video',  desc: 'Theater surround & crisp dialogue',  primary: true },
+    { id: 'music',   name: 'Music',        desc: 'Rich punchy bass & wide stereo',     primary: true },
+    { id: 'game',    name: 'Game',         desc: '3D footsteps & positional radar',    primary: true },
+    { id: 'work',    name: 'Work',         desc: 'Clear calls, meetings & podcasts',   primary: true },
+    { id: 'casual',  name: 'Casual',       desc: 'Warm effortless everyday listening', primary: true },
+    { id: 'mood',    name: 'Mood',         desc: 'Deep lush harmonic immersion',       primary: true },
+    { id: 'bass',    name: 'Bass Extreme', desc: 'Earth-shaking sub-bass slam',        primary: false },
+    { id: 'concert', name: 'Concert Hall', desc: 'Live arena depth & shimmer',         primary: false },
+    { id: 'night',   name: 'Night Mode',   desc: 'Balanced whispers, tamed booms',     primary: false },
+    { id: 'flat',    name: 'Studio Flat',  desc: 'Reference linear monitoring',        primary: false },
+    { id: 'custom',  name: 'Custom',       desc: 'Your personal 20-band EQ curve',     primary: false }
+  ];
+
+  const PRESETS = {
+    dynamic: { geq:[104,96,80,48,16,-8,-8,16,40,64,72,64,56,64,80,96,104,96,80,56], bassEn:true, bass:256, vbass:true, virt:true, widen:96, dlgEn:true, dlg:7, vl:true, calib:48, ieq:2 },
+    movie:   { geq:[144,136,112,72,24,-16,-32,-24,16,56,96,112,96,64,56,72,96,104,88,64], bassEn:true, bass:304, vbass:true, virt:true, widen:128, dlgEn:true, dlg:14, vl:true, calib:56, ieq:1 },
+    music:   { geq:[128,112,96,64,24,-16,-24,-8,16,40,56,64,72,88,96,104,112,104,88,64], bassEn:true, bass:272, vbass:true, virt:true, widen:108, dlgEn:false, dlg:0, vl:true, calib:48, ieq:3 },
+    game:    { geq:[-40,-32,-16,8,24,40,64,88,112,136,152,144,128,112,96,80,64,48,32,16], bassEn:true, bass:144, vbass:false, virt:true, widen:144, dlgEn:true, dlg:12, vl:true, calib:52, ieq:1 },
+    work:    { geq:[-144,-128,-96,-56,-16,32,80,120,152,152,144,128,96,56,16,-16,-48,-64,-80,-80], bassEn:false, bass:0, vbass:false, virt:false, widen:0, dlgEn:true, dlg:16, vl:true, calib:44, ieq:1 },
+    casual:  { geq:[72,64,56,36,16,0,0,16,32,48,48,40,32,32,40,48,48,40,28,16], bassEn:true, bass:192, vbass:true, virt:true, widen:64, dlgEn:true, dlg:6, vl:true, calib:36, ieq:2 },
+    mood:    { geq:[128,120,104,72,40,16,0,8,24,40,48,36,28,40,64,80,96,88,72,48], bassEn:true, bass:288, vbass:true, virt:true, widen:152, dlgEn:false, dlg:0, vl:true, calib:48, ieq:3 },
+    bass:    { geq:[192,184,168,144,112,64,24,-16,-24,-16,8,24,40,48,40,32,40,48,32,16], bassEn:true, bass:368, vbass:true, virt:true, widen:84, dlgEn:false, dlg:0, vl:true, calib:56, ieq:3 },
+    concert: { geq:[112,104,88,64,40,16,8,24,48,64,64,48,40,56,80,96,112,104,88,64], bassEn:true, bass:240, vbass:true, virt:true, widen:160, dlgEn:false, dlg:0, vl:true, calib:48, ieq:3 },
+    night:   { geq:[-96,-80,-56,-24,0,16,40,64,88,96,88,72,56,40,16,-8,-24,-40,-48,-56], bassEn:false, bass:64, vbass:false, virt:true, widen:48, dlgEn:true, dlg:14, vl:true, calib:40, ieq:2 },
+    flat:    { geq:Array(20).fill(0), bassEn:false, bass:0, vbass:false, virt:false, widen:0, dlgEn:false, dlg:0, vl:false, calib:0, ieq:2 }
+  };
+
+  // 10 UI sliders mapped cleanly onto the 20 DAX3 GEQ bands
+  const EQ10 = [
+    { lbl:'47', bands:[0,1] }, { lbl:'141', bands:[2,3] }, { lbl:'328', bands:[4,5] },
+    { lbl:'656', bands:[6,7] }, { lbl:'1.3k', bands:[8,9] }, { lbl:'2.2k', bands:[10,11] },
+    { lbl:'3.7k', bands:[12,13] }, { lbl:'5.8k', bands:[14,15] }, { lbl:'9k', bands:[16,17] },
+    { lbl:'14k', bands:[18,19] }
+  ];
+
+  let state = {
+    enabled: 1, mode: 'dynamic', endpoint: 'both',
+    bassEnable: true, bassBoost: 256, virtualBass: true,
+    virtEnable: true, surroundBoost: 72, stereoWiden: 96,
+    dialogEnable: true, dialogAmt: 7,
+    volLevEnable: true, calibBoost: 48, ieqPreset: 2,
+    geqCurve: PRESETS.dynamic.geq.slice(),
+    autoSwitch: 0, deviceMemory: 0, liveReload: 0,
+    route: 'Speaker', bridgeActive: false,
+    appProfiles: {},
+    installedApps: [],
+    status: {}
+  };
+
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
+  const CROSS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+  const $ = id => document.getElementById(id);
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function ksuExec(cmd) {
+    return new Promise((resolve) => {
+      if (!IS_KSU) return resolve({ errno: 1, stdout: '', stderr: 'no ksu' });
+      const cb = '_cb_' + Date.now() + '_' + Math.floor(Math.random()*99999);
+      window[cb] = (errno, stdout, stderr) => {
+        delete window[cb];
+        resolve({ errno, stdout: stdout || '', stderr: stderr || '' });
+      };
+      try { window.ksu.exec(cmd, '{}', cb); }
+      catch (e) { delete window[cb]; resolve({ errno: 1, stdout: '', stderr: String(e) }); }
+    });
+  }
+
+  function setSwitch(el, on) {
+    if (!el) return;
+    el.classList.toggle('on', !!on);
+    const thumb = el.querySelector('.thumb');
+    if (thumb) thumb.innerHTML = on ? CHECK_SVG : CROSS_SVG;
+  }
+
+  // Build centered animated capsule equalizer bars inside hero card
+  function buildWave() {
+    const wrap = $('waveWrap');
+    const heights = [6,7,9,13,20,28,36,48,54,48,36,28,20,13,9,7,6];
+    wrap.innerHTML = heights.map((h, i) => {
+      const dist = Math.abs(i - 8);
+      const minH = Math.max(6, Math.round(h * 0.28));
+      const dur = (1.15 + (dist * 0.08) + (i % 3) * 0.14).toFixed(2);
+      const delay = (-0.18 * i).toFixed(2);
+      return `<span class="wbar" style="--minh:${minH}px;--maxh:${h}px;--dur:${dur}s;--delay:${delay}s;height:${minH}px"></span>`;
+    }).join('');
+  }
+
+  function buildProfileGrids() {
+    const renderTile = p => `
+      <button class="p-tile" data-mode="${p.id}">
+        <div class="p-ico">${ICONS[p.id]}</div>
+        <div class="p-name">${p.name}</div>
+      </button>`;
+    $('primaryGrid').innerHTML = PROFILES.filter(p => p.primary && p.id !== state.mode).map(renderTile).join('');
+    $('extraGrid').innerHTML = PROFILES.filter(p => !p.primary).map(renderTile).join('');
+    document.querySelectorAll('.p-tile').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.mode === state.mode && state.enabled === 1);
+      btn.onclick = () => selectMode(btn.dataset.mode);
+    });
+  }
+
+  function buildEqBars() {
+    const wrap = $('eqBars');
+    wrap.innerHTML = EQ10.map((col, idx) => {
+      const val = state.geqCurve[col.bands[0]] || 0;
+      const db = (val / 16).toFixed(1).replace(/\.0$/, '');
+      return `<div class="eq-col">
+        <span class="eq-db" id="eqdb-${idx}">${val > 0 ? '+' : ''}${db}</span>
+        <div class="eq-track"><input type="range" min="-192" max="192" step="8" value="${val}" data-idx="${idx}"></div>
+        <span class="eq-hz">${col.lbl}</span>
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('input[type=range]').forEach(inp => {
+      inp.oninput = () => {
+        const i = +inp.dataset.idx;
+        const v = +inp.value;
+        EQ10[i].bands.forEach(b => state.geqCurve[b] = v);
+        const db = (v / 16).toFixed(1).replace(/\.0$/, '');
+        $('eqdb-' + i).textContent = (v > 0 ? '+' : '') + db;
+        state.mode = 'custom';
+      };
+    });
+  }
+
+  function renderUI() {
+    const on = state.enabled === 1;
+    const pObj = PROFILES.find(p => p.id === state.mode) || PROFILES[0];
+
+    $('heroCard').classList.toggle('on', on);
+    $('pwrBtn').classList.toggle('pwr-on', on);
+    $('heroState').textContent = on ? `On · ${pObj.name}` : 'Off · Original Audio';
+    setSwitch($('masterSwitch'), on);
+    if ($('masterThumb')) $('masterThumb').innerHTML = '';
+
+    $('engineBadgeTxt').textContent = state.engineLabel || (state.bridgeActive ? 'Gapless IPC' : (IS_NATIVE ? 'Ready' : (IS_KSU ? 'KSU Bridge' : 'Preview')));
+    $('aboutEngine').textContent = (state.engineLabel ? state.engineLabel + ' · ' : '') + 'Zero-gap (< 5 ms, no HAL restart)';
+    $('routePill').textContent = state.route || 'Speaker';
+
+    $('activeBanner').classList.toggle('bypassed', !on);
+    $('apIcon').innerHTML = ICONS[pObj.id] || ICONS.dynamic;
+    $('apName').textContent = pObj.name;
+    $('apDesc').textContent = on ? pObj.desc : 'Dolby Atmos is currently off';
+    buildProfileGrids();
+
+    setSwitch($('autoSwitchToggle'), state.autoSwitch === 1);
+    setSwitch($('devMemToggle'), state.deviceMemory === 1);
+    setSwitch($('legacyReloadToggle'), state.liveReload === 1);
+    const cnt = Object.keys(state.appProfiles || {}).length;
+    $('appCountPill').textContent = cnt === 1 ? '1 app' : `${cnt} apps`;
+
+    // Audio tab sync
+    document.querySelectorAll('#endpointSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ep === state.endpoint));
+    document.querySelectorAll('#ieqSeg .seg-btn').forEach(b => b.classList.toggle('active', +b.dataset.ieq === +state.ieqPreset));
+    setSwitch($('swBass'), state.bassEnable);
+    $('slBass').value = state.bassBoost;
+    $('valBass').textContent = `${(state.bassBoost / 16).toFixed(1)} dB`;
+    setSwitch($('swVBass'), state.virtualBass);
+    setSwitch($('swVirt'), state.virtEnable);
+    $('slWiden').value = state.stereoWiden;
+    $('valWiden').textContent = state.stereoWiden;
+    setSwitch($('swDlg'), state.dialogEnable);
+    $('slDlg').value = state.dialogAmt;
+    $('valDlg').textContent = `${state.dialogAmt} / 16`;
+    setSwitch($('swVL'), state.volLevEnable);
+    $('slCalib').value = state.calibBoost;
+    $('valCalib').textContent = `+${(state.calibBoost / 16).toFixed(1)} dB`;
+    buildEqBars();
+
+    // Settings tab
+    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v6.0.0)' : 'Install Dolby Atmos QS App');
+    $('rearmBtn').style.display = state.status.safeMode ? 'flex' : 'none';
+    renderStats();
+  }
+
+  function renderStats() {
+    const s = state.status || {};
+    const items = [
+      ['Developer', 'PikaBhau', 'ok'],
+      ['Audio Engine', state.engineLabel || (state.bridgeActive ? 'Gapless IPC' : (s.dmsPid ? 'DMS Active' : 'Standby')), state.bridgeActive || s.dmsPid ? 'ok' : 'warn'],
+      ['Device', `${s.model || 'Pixel 7'} (${s.device || 'panther'})`, ''],
+      ['Android', `${s.android || '16'} (SDK ${s.sdk || '36'})`, ''],
+      ['Effects XML', s.effectsMounted ? 'Mounted' : (IS_NATIVE ? 'Live App' : 'Check Mount'), s.effectsMounted ? 'ok' : 'warn'],
+      ['VINTF HAL', s.vintfActive ? 'Active' : (s.dmsPid ? 'Running' : 'Pending'), s.vintfActive ? 'ok' : 'warn'],
+      ['MetaModule', s.metamodule || 'magic_mount_rs', 'ok'],
+      ['Audio Route', state.route || 'Speaker', 'ok']
+    ];
+    $('statGrid').innerHTML = items.map(([k,v,c]) =>
+      `<div class="stat-box"><div class="stat-k">${k}</div><div class="stat-v ${c}">${v}</div></div>`
+    ).join('');
+  }
+
+  async function loadState() {
+    if (IS_NATIVE) {
+      try {
+        const res = JSON.parse(window.DolbyNative.getState());
+        applyStatePayload(res);
+      } catch (e) { console.error(e); }
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" status`);
+      if (r.errno === 0 && r.stdout) {
+        try {
+          const j = JSON.parse(r.stdout.trim());
+          applyStatePayload(j);
+        } catch (e) { toast('Status parse error'); }
+      }
+    }
+    renderUI();
+  }
+
+  function applyStatePayload(j) {
+    if (!j) return;
+    state.status = j;
+    if (typeof j.bridgeActive === 'boolean') state.bridgeActive = j.bridgeActive;
+    if (j.engineLabel) state.engineLabel = j.engineLabel;
+    if (j.route) state.route = j.route;
+    const c = j.config || j;
+    if (c.enabled !== undefined) state.enabled = +c.enabled;
+    if (c.mode) state.mode = c.mode === 'cinema' ? 'movie' : (c.mode === 'voice' ? 'work' : c.mode);
+    if (c.endpoint) state.endpoint = c.endpoint;
+    if (c.bassEnable !== undefined) state.bassEnable = !!c.bassEnable;
+    if (c.bassBoost !== undefined) state.bassBoost = +c.bassBoost;
+    if (c.virtualBass !== undefined) state.virtualBass = !!c.virtualBass;
+    if (c.virtEnable !== undefined) state.virtEnable = !!c.virtEnable;
+    if (c.surroundBoost !== undefined) state.surroundBoost = +c.surroundBoost;
+    if (c.stereoWiden !== undefined) state.stereoWiden = +c.stereoWiden;
+    if (c.dialogEnable !== undefined) state.dialogEnable = !!c.dialogEnable;
+    if (c.dialogAmt !== undefined) state.dialogAmt = +c.dialogAmt;
+    if (c.volLevEnable !== undefined) state.volLevEnable = !!c.volLevEnable;
+    if (c.calibBoost !== undefined) state.calibBoost = +c.calibBoost;
+    if (c.ieqPreset !== undefined) state.ieqPreset = +c.ieqPreset;
+    if (c.geqCurve) {
+      const arr = Array.isArray(c.geqCurve) ? c.geqCurve : String(c.geqCurve).split(',').map(n => parseInt(n, 10) || 0);
+      if (arr.length === 20) state.geqCurve = arr;
+    }
+    if (c.autoSwitch !== undefined) state.autoSwitch = (+c.autoSwitch || c.autoSwitch === true) ? 1 : 0;
+    if (c.deviceMemory !== undefined) state.deviceMemory = (+c.deviceMemory || c.deviceMemory === true) ? 1 : 0;
+    if (c.liveReload !== undefined) state.liveReload = (+c.liveReload || c.liveReload === true) ? 1 : 0;
+    if (j.appProfiles && typeof j.appProfiles === 'object') state.appProfiles = j.appProfiles;
+  }
+
+  async function togglePower() {
+    const next = state.enabled === 1 ? 0 : 1;
+    state.enabled = next;
+    renderUI(); // Instant optimistic visual update
+    if (IS_NATIVE) {
+      const res = JSON.parse(window.DolbyNative.toggle());
+      if (typeof res.bridgeActive === 'boolean') state.bridgeActive = res.bridgeActive;
+      if (res.engineLabel) state.engineLabel = res.engineLabel;
+      if (res.enabled !== undefined) state.enabled = +res.enabled;
+      toast(res.message || (state.enabled ? 'Dolby Atmos On' : 'Dolby Atmos Off'));
+      renderUI();
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" toggle`);
+      try {
+        const j = JSON.parse(r.stdout.trim());
+        state.enabled = j.enabled;
+        toast(j.message || (j.enabled ? 'Dolby Atmos On' : 'Dolby Atmos Off'));
+      } catch (e) { toast('Toggled'); }
+      renderUI();
+    } else {
+      toast(next ? 'Dolby Atmos On (Preview)' : 'Dolby Atmos Off (Preview)');
+    }
+  }
+
+  async function selectMode(modeId) {
+    const p = PRESETS[modeId];
+    state.mode = modeId;
+    state.enabled = 1;
+    if (p) {
+      state.geqCurve = p.geq.slice();
+      state.bassEnable = p.bassEn;
+      state.bassBoost = p.bass;
+      state.virtualBass = p.vbass;
+      state.virtEnable = p.virt;
+      state.stereoWiden = p.widen;
+      state.dialogEnable = p.dlgEn;
+      state.dialogAmt = p.dlg;
+      state.volLevEnable = p.vl;
+      state.calibBoost = p.calib;
+      state.ieqPreset = p.ieq;
+    }
+    renderUI(); // Instant zero-lag UI update
+    const label = (PROFILES.find(x => x.id === modeId) || { name: modeId }).name;
+    if (IS_NATIVE) {
+      const res = JSON.parse(window.DolbyNative.setMode(modeId));
+      if (typeof res.bridgeActive === 'boolean') state.bridgeActive = res.bridgeActive;
+      if (res.engineLabel) state.engineLabel = res.engineLabel;
+      toast(res.message || `Switched to ${label}`);
+      renderUI();
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" set_mode "${modeId}"`);
+      try { toast(JSON.parse(r.stdout.trim()).message || label); }
+      catch (e) { toast(`Switched to ${label}`); }
+    } else {
+      toast(`Switched to ${label} (Preview)`);
+    }
+  }
+
+  async function applyCustom() {
+    const payload = {
+      enabled: state.enabled, mode: state.mode, endpoint: state.endpoint,
+      bassEnable: state.bassEnable, bassBoost: state.bassBoost, virtualBass: state.virtualBass,
+      virtEnable: state.virtEnable, stereoWiden: state.stereoWiden,
+      dialogEnable: state.dialogEnable, dialogAmt: state.dialogAmt,
+      volLevEnable: state.volLevEnable, calibBoost: state.calibBoost,
+      ieqPreset: state.ieqPreset, geqCurve: state.geqCurve.join(',')
+    };
+    if (IS_NATIVE) {
+      const res = JSON.parse(window.DolbyNative.applyCustom(JSON.stringify(payload)));
+      if (typeof res.bridgeActive === 'boolean') state.bridgeActive = res.bridgeActive;
+      if (res.engineLabel) state.engineLabel = res.engineLabel;
+      toast(res.message || 'Custom tuning applied');
+      renderUI();
+    } else if (IS_KSU) {
+      const tmp = `/data/local/tmp/dolby_apply_${Date.now()}.env`;
+      const lines = [
+        `ENABLED=${state.enabled}`, `MODE=${state.mode}`, `ENDPOINT=${state.endpoint}`,
+        `BASS_ENABLE=${state.bassEnable}`, `BASS_BOOST=${state.bassBoost}`, `VIRTUAL_BASS=${state.virtualBass}`,
+        `VIRT_ENABLE=${state.virtEnable}`, `STEREO_WIDEN=${state.stereoWiden}`,
+        `DIALOG_ENABLE=${state.dialogEnable}`, `DIALOG_AMT=${state.dialogAmt}`,
+        `VOL_LEV_ENABLE=${state.volLevEnable}`, `CALIB_BOOST=${state.calibBoost}`,
+        `IEQ_PRESET=${state.ieqPreset}`, `GEQ_ENABLE=true`, `GEQ_CURVE=${state.geqCurve.join(',')}`
+      ].join('\n');
+      const r = await ksuExec(`cat <<'EOF' > "${tmp}"\n${lines}\nEOF\nsh "${CTL}" apply "${tmp}"; rm -f "${tmp}"`);
+      try { toast(JSON.parse(r.stdout.trim()).message || 'Applied'); }
+      catch (e) { toast('Applied'); }
+    } else {
+      toast('Custom tuning applied (Preview)');
+    }
+  }
+
+  async function savePref(key, val) {
+    state[key] = val;
+    renderUI();
+    if (IS_NATIVE) {
+      window.DolbyNative.setPref(key, String(val));
+      toast('Saved');
+    } else if (IS_KSU) {
+      const map = { autoSwitch: 'auto_switch', deviceMemory: 'device_memory', liveReload: 'live_reload' };
+      await ksuExec(`sh "${CTL}" set_prefs ${map[key]}=${val}`);
+      toast('Saved');
+    } else {
+      toast('Saved (Preview)');
+    }
+  }
+
+  // ── Manage App Profiles Modal ──
+  window.openModal = id => $(id).classList.add('open');
+  window.closeModal = id => $(id).classList.remove('open');
+  document.querySelectorAll('.backdrop').forEach(b => {
+    b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+  });
+
+  async function openAppsSheet() {
+    openModal('appsModal');
+    $('appList').innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:24px">Loading installed apps...</div>';
+    let apps = [];
+    if (IS_NATIVE) {
+      try { apps = JSON.parse(window.DolbyNative.listApps()); } catch (e) {}
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" list_apps`);
+      try {
+        apps = JSON.parse(r.stdout.trim()).map(pkg => ({ pkg, label: pkg.split('.').pop().replace(/^\w/, c => c.toUpperCase()) }));
+      } catch (e) {}
+    } else {
+      apps = [
+        { pkg: 'com.spotify.music', label: 'Spotify' },
+        { pkg: 'com.google.android.youtube', label: 'YouTube' },
+        { pkg: 'com.netflix.mediaclient', label: 'Netflix' },
+        { pkg: 'com.pubg.imobile', label: 'BGMI' },
+        { pkg: 'us.zoom.videomeetings', label: 'Zoom' }
+      ];
+    }
+    state.installedApps = apps;
+    renderAppList('');
+  }
+
+  function renderAppList(query) {
+    const q = (query || '').toLowerCase();
+    const list = state.installedApps.filter(a => !q || a.label.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+    if (!list.length) {
+      $('appList').innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:24px">No matching apps found</div>';
+      return;
+    }
+    const opts = [['', 'Default'], ...PROFILES.filter(p => p.id !== 'custom').map(p => [p.id, p.name]), ['off', 'Off (Bypass)']];
+    $('appList').innerHTML = list.map(a => {
+      const cur = state.appProfiles[a.pkg] || '';
+      const ini = (a.label || 'A').charAt(0).toUpperCase();
+      return `<div class="app-row">
+        <div class="app-ico">${a.icon ? `<img src="data:image/png;base64,${a.icon}" alt="">` : ini}</div>
+        <div class="app-meta">
+          <div class="app-name">${a.label}</div>
+          <div class="app-pkg">${a.pkg}</div>
+        </div>
+        <select class="app-sel" data-pkg="${a.pkg}">
+          ${opts.map(([v,n]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('');
+    $('appList').querySelectorAll('select').forEach(sel => {
+      sel.onchange = () => {
+        if (sel.value) state.appProfiles[sel.dataset.pkg] = sel.value;
+        else delete state.appProfiles[sel.dataset.pkg];
+      };
+    });
+  }
+
+  async function saveAppProfiles() {
+    const json = JSON.stringify(state.appProfiles);
+    if (IS_NATIVE) {
+      window.DolbyNative.saveAppProfiles(json);
+    } else if (IS_KSU) {
+      const tmp = `/data/local/tmp/dolby_apps_${Date.now()}.json`;
+      await ksuExec(`cat <<'EOF' > "${tmp}"\n${json}\nEOF\nsh "${CTL}" save_app_profiles "${tmp}"; rm -f "${tmp}"`);
+    }
+    closeModal('appsModal');
+    renderUI();
+    toast('App profiles saved');
+  }
+
+  // Expose live refresh hook for native Android side (route/tile changes!)
+  window.__dolbyOnNativeUpdate = () => loadState();
+  window.__dolbySetInsets = (topPx, botPx) => {
+    document.documentElement.style.setProperty('--safe-top', topPx + 'px');
+    document.documentElement.style.setProperty('--safe-bot', botPx + 'px');
+  };
+
+  // Wire events
+  buildWave();
+  $('heroCard').onclick = () => togglePower();
+  $('pwrBtn').onclick = () => togglePower();
+  $('infoBtn').onclick = () => openModal('infoModal');
+  $('moreToggle').onclick = () => {
+    const open = $('extraGrid').classList.toggle('open');
+    $('moreToggleTxt').textContent = open ? 'Hide extra presets' : 'More studio presets';
+  };
+  $('autoSwitchToggle').onclick = () => savePref('autoSwitch', state.autoSwitch ? 0 : 1);
+  $('devMemToggle').onclick = () => savePref('deviceMemory', state.deviceMemory ? 0 : 1);
+  $('legacyReloadToggle').onclick = () => savePref('liveReload', state.liveReload ? 0 : 1);
+  $('manageAppsBtn').onclick = () => openAppsSheet();
+  $('appSearch').oninput = e => renderAppList(e.target.value);
+  $('saveAppsBtn').onclick = () => saveAppProfiles();
+
+  // Audio controls
+  document.querySelectorAll('#endpointSeg .seg-btn').forEach(b => b.onclick = () => { state.endpoint = b.dataset.ep; renderUI(); });
+  document.querySelectorAll('#ieqSeg .seg-btn').forEach(b => b.onclick = () => { state.ieqPreset = +b.dataset.ieq; renderUI(); });
+  $('swBass').onclick = () => { state.bassEnable = !state.bassEnable; setSwitch($('swBass'), state.bassEnable); };
+  $('swVBass').onclick = () => { state.virtualBass = !state.virtualBass; setSwitch($('swVBass'), state.virtualBass); };
+  $('swVirt').onclick = () => { state.virtEnable = !state.virtEnable; setSwitch($('swVirt'), state.virtEnable); };
+  $('swDlg').onclick = () => { state.dialogEnable = !state.dialogEnable; setSwitch($('swDlg'), state.dialogEnable); };
+  $('swVL').onclick = () => { state.volLevEnable = !state.volLevEnable; setSwitch($('swVL'), state.volLevEnable); };
+  $('slBass').oninput = e => { state.bassBoost = +e.target.value; $('valBass').textContent = `${(state.bassBoost/16).toFixed(1)} dB`; };
+  $('slWiden').oninput = e => { state.stereoWiden = +e.target.value; $('valWiden').textContent = state.stereoWiden; };
+  $('slDlg').oninput = e => { state.dialogAmt = +e.target.value; $('valDlg').textContent = `${state.dialogAmt} / 16`; };
+  $('slCalib').oninput = e => { state.calibBoost = +e.target.value; $('valCalib').textContent = `+${(state.calibBoost/16).toFixed(1)} dB`; };
+  $('flatEqBtn').onclick = () => { state.geqCurve = Array(20).fill(0); state.mode = 'custom'; buildEqBars(); toast('EQ flattened'); };
+  $('applyCustomBtn').onclick = () => applyCustom();
+
+  // Settings actions
+  $('qsActionBtn').onclick = async () => {
+    if (IS_NATIVE) {
+      window.DolbyNative.requestAddTile();
+    } else if (IS_KSU) {
+      toast('Installing QS companion app...');
+      const r = await ksuExec(`sh "${CTL}" install_qs`);
+      try { toast(JSON.parse(r.stdout.trim()).message || 'Done'); } catch (e) { toast('Done'); }
+      loadState();
+    } else toast('Available on Android');
+  };
+  $('reloadHalBtn').onclick = async () => {
+    toast('Reloading Audio HAL...');
+    if (IS_NATIVE) {
+      const res = JSON.parse(window.DolbyNative.reloadAudioHal());
+      toast(res.message || 'Reloaded');
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" reload_audio`);
+      try { toast(JSON.parse(r.stdout.trim()).message || 'Reloaded'); } catch (e) { toast('Reloaded'); }
+    }
+    loadState();
+  };
+  $('diagBtn').onclick = async () => {
+    const out = $('diagOut');
+    out.style.display = 'block';
+    out.textContent = 'Running diagnostics...';
+    if (IS_NATIVE) {
+      out.textContent = window.DolbyNative.runDiag();
+    } else if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" diag`);
+      out.textContent = r.stdout || r.stderr || 'No output';
+    } else {
+      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v6.0.0';
+    }
+  };
+  $('resetBtn').onclick = async () => {
+    if (IS_NATIVE) {
+      window.DolbyNative.reset();
+    } else if (IS_KSU) {
+      await ksuExec(`sh "${CTL}" reset`);
+    }
+    await loadState();
+    toast('Reset to Dynamic');
+  };
+  $('rearmBtn').onclick = async () => {
+    if (IS_KSU) {
+      const r = await ksuExec(`sh "${CTL}" rearm`);
+      try { toast(JSON.parse(r.stdout.trim()).message); } catch (e) { toast('Re-armed'); }
+      loadState();
+    }
+  };
+  $('refreshBtn').onclick = () => { loadState(); toast('Refreshed'); };
+
+  // Bottom Pill Navigation
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+
+  renderUI();
+  loadState();
+})();
+</script>
+</body>
+</html>
