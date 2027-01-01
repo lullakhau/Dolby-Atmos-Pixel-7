@@ -604,6 +604,31 @@
   .warn { color: var(--warn); }
   .err { color: var(--err); }
 
+  .clean-bar {
+    height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08);
+    overflow: hidden; margin-top: 8px; display: none;
+  }
+  .clean-bar.show { display: block; }
+  .clean-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #8be8cb);
+    transition: width 0.25s linear;
+  }
+  .origin-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+    padding: 2px 7px; border-radius: 99px;
+    background: rgba(177,202,255,0.14); color: var(--accent);
+    margin-left: 6px; text-transform: uppercase;
+  }
+  .origin-tag.xi { background: rgba(255,158,100,0.15); color: #ffb380; }
+  .hear-box {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 12px; margin-top: 8px; display: none;
+  }
+  .hear-box.show { display: block; }
+  .hear-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .hear-sub { font-size: 12px; color: var(--text-sub); margin-bottom: 10px; }
+  .hear-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .diag-out {
     display: none;
     margin-top: 10px;
@@ -953,7 +978,7 @@
   .m3-switch .thumb { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s var(--ease), height 0.2s var(--ease), background 0.22s var(--ease); }
 
 
-  /* ── v9.0.0 Pro Studio Additions ── */
+  /* ── v9.1.0 Pro Studio Additions ── */
   .ab-btn {
     border: 1px solid rgba(11,33,76,0.18);
     background: rgba(11,33,76,0.10);
@@ -1223,8 +1248,114 @@
         <button class="seg-btn" data-ep="headphone">Headphones</button>
       </div>
 
+      <div class="chip-grid" id="genreEqChips" style="margin-bottom:10px">
+        <button class="chip-btn" data-geq="balanced">Balanced</button>
+        <button class="chip-btn" data-geq="pop">Pop</button>
+        <button class="chip-btn" data-geq="classic">Classic</button>
+        <button class="chip-btn" data-geq="jazz">Jazz</button>
+        <button class="chip-btn" data-geq="rock">Rock</button>
+        <button class="chip-btn" data-geq="bass_boost">Bass+</button>
+        <button class="chip-btn" data-geq="treble">Treble+</button>
+      </div>
+
       <div class="eq-scroll">
         <div class="eq-bars" id="eqBars"></div>
+      </div>
+    </div>
+
+    <!-- Flagship Sound Style (Xiaomi 18 Pro Max HyperOS 4) -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg>
+          </div>
+          <div class="section-title">Sound Engine <span class="origin-tag xi">HyperOS 4</span></div>
+        </div>
+        <span class="route-pill" id="engineStylePill">Dolby Atmos</span>
+      </div>
+      <div class="section-desc">Switch between flagship tuning engines instantly with zero audio gap.</div>
+      <div class="seg-row" id="soundEngineSeg">
+        <button class="seg-btn active" data-eng="dolby">Dolby Atmos</button>
+        <button class="seg-btn" data-eng="hypersound">HyperSound</button>
+        <button class="seg-btn" data-eng="original">Original</button>
+      </div>
+    </div>
+
+    <!-- Samsung Galaxy S26 Ultra Sound Suite (One UI 8.5) -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </div>
+          <div class="section-title">S26 Ultra Audio <span class="origin-tag">One UI 8.5</span></div>
+        </div>
+        <button class="route-pill" id="hearingTestBtn" style="border:none;cursor:pointer">Hearing Check</button>
+      </div>
+      <div class="section-desc" style="margin-bottom:6px">Adapt Sound — hearing profile compensation</div>
+      <div class="chip-grid" id="adaptSoundChips" style="margin-bottom:10px">
+        <button class="chip-btn active" data-ad="off">Off</button>
+        <button class="chip-btn" data-ad="u30">Under 30</button>
+        <button class="chip-btn" data-ad="30_60">30–60</button>
+        <button class="chip-btn" data-ad="o60">Over 60</button>
+        <button class="chip-btn" data-ad="soft">Soft</button>
+        <button class="chip-btn" data-ad="clear">Clear</button>
+      </div>
+      <div class="hear-box" id="hearBox">
+        <div class="hear-title" id="hearTitle">Quick Hearing Check (1/3)</div>
+        <div class="hear-sub" id="hearSub">Playing soft 1 kHz tone — can you hear it clearly?</div>
+        <div class="hear-btns">
+          <button class="mini-btn" id="hearYes">Yes</button>
+          <button class="mini-btn" id="hearBarely">Barely</button>
+          <button class="mini-btn danger" id="hearNo">No / Stop</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-desc" style="margin:8px 0 6px">UHQ Upscaler — high-frequency air &amp; bandwidth</div>
+      <div class="seg-row" id="uhqSeg" style="margin-bottom:8px">
+        <button class="seg-btn active" data-uhq="off">Off</button>
+        <button class="seg-btn" data-uhq="bit">Bit Upscaling</button>
+        <button class="seg-btn" data-uhq="bit_bw">Bit &amp; BW</button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Boost Dialogue</div><div class="toggle-sub">Isolates voices &amp; trims background rumble in videos</div></div>
+        <div class="m3-switch" id="swBoostDlg"><div class="thumb"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Loudness Normalization</div><div class="toggle-sub">Balances quiet and loud tracks automatically</div></div>
+        <div class="m3-switch" id="swLoudNorm"><div class="thumb"></div></div>
+      </div>
+    </div>
+
+    <!-- Xiaomi 18 Pro Max Audio Suite (HyperOS 4) -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          </div>
+          <div class="section-title">Xiaomi 18 Pro Max <span class="origin-tag xi">HyperOS 4</span></div>
+        </div>
+        <button class="route-pill" id="balCenterBtn" style="border:none;cursor:pointer">Center</button>
+      </div>
+      <div class="section-desc" style="margin-bottom:6px">Earphone / IEM Acoustic Match</div>
+      <div class="chip-grid" id="earMatchChips" style="margin-bottom:10px">
+        <button class="chip-btn active" data-em="standard">Standard</button>
+        <button class="chip-btn" data-em="in_ear">In-Ear</button>
+        <button class="chip-btn" data-em="over_ear">Over-Ear</button>
+        <button class="chip-btn" data-em="tws">TWS Buds</button>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>L / R Audio Balance</span><span class="slider-val" id="valBal">Center</span></div>
+        <input type="range" class="m3-slider" id="slBal" min="-10" max="10" step="1" value="0">
+      </div>
+      <div class="divider"></div>
+      <div style="padding-top:8px">
+        <div class="toggle-title">Speaker Clean (Sonic Eject)</div>
+        <div class="toggle-sub" style="margin-bottom:8px">Plays a 30s pulsing 165 Hz sweep to clear dust or water from speaker grilles.</div>
+        <button class="pill-btn secondary" id="cleanSpkBtn" style="margin-top:0">Start 30s Speaker Clean</button>
+        <div class="clean-bar" id="cleanBar"><div class="clean-fill" id="cleanFill"></div></div>
       </div>
     </div>
 
@@ -1489,7 +1620,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">Developed by PikaBhau</div>
-        <div class="dev-meta">Dolby Atmos 64-bit Studio v9.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
+        <div class="dev-meta">Dolby Atmos 64-bit Studio v9.1.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
       </div>
     </div>
   </section>
@@ -1524,14 +1655,14 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">PikaBhau</div>
-        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v9.0.0</div>
+        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v9.1.0</div>
       </div>
     </div>
     <div style="font-size:13px;color:var(--text-sub);line-height:1.55;margin-bottom:10px">
       Universal pure 64-bit Dolby Atmos DAX3 DSP module for <b style="color:var(--text)">any arm64-v8a device</b> running <b style="color:var(--text)">Android 11–16+ (HIDL audio)</b> with zero <code style="color:var(--accent)">/system/priv-app</code> footprint.
       <br><br>
       <b style="color:var(--text)">Engine:</b> <span id="aboutEngine">Live Gapless AudioEffect IPC</span><br>
-      <b style="color:var(--text)">DSP Base:</b> DAX3 3.8.5.20 (Moto Edge 30 Ultra @ShadoV90 64-bit) + Live Punch FX Engine
+      <b style="color:var(--text)">DSP Base:</b> DAX3 3.8.5.20 (Moto Edge 30 Ultra @ShadoV90 64-bit) + Live Punch FX Engine<br><b style="color:var(--text)">Flagship Fusion:</b> Samsung S26 Ultra (One UI 8.5) &amp; Xiaomi 18 Pro Max (HyperOS 4) features
     </div>
     <button class="pill-btn" onclick="closeModal('infoModal')">Done</button>
   </div>
@@ -1640,6 +1771,8 @@
     bassCutoff: 180, spatialMode: 'standard', volLevAmt: 6, ieqAmt: 10, reverbSupp: false,
     keepAlive: 1, autoEnableHp: 0, relockCount: 0, batteryExempt: false,
     safeHeadroom: 1, haptics: 1,
+    soundEngine: 'dolby', adaptSound: 'off', uhqMode: 'off',
+    boostDialogue: false, loudnessNorm: false, earphoneMatch: 'standard', lrBalance: 0,
     appProfiles: {},
     customPresets: [],
     installedApps: [],
@@ -1796,6 +1929,14 @@
     setSwitch($('keepAliveToggle'), state.keepAlive === 1);
     setSwitch($('autoEnableHpToggle'), state.autoEnableHp === 1);
     setSwitch($('swReverb'), state.reverbSupp);
+    setSwitch($('swBoostDlg'), state.boostDialogue);
+    setSwitch($('swLoudNorm'), state.loudnessNorm);
+    document.querySelectorAll('#soundEngineSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.eng === state.soundEngine));
+    if ($('engineStylePill')) $('engineStylePill').textContent = state.soundEngine === 'hypersound' ? 'HyperSound' : (state.soundEngine === 'original' ? 'Original' : 'Dolby Atmos');
+    document.querySelectorAll('#adaptSoundChips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.ad === state.adaptSound));
+    document.querySelectorAll('#uhqSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.uhq === state.uhqMode));
+    document.querySelectorAll('#earMatchChips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.em === state.earphoneMatch));
+    if ($('slBal')) { $('slBal').value = state.lrBalance; $('valBal').textContent = state.lrBalance === 0 ? 'Center' : (state.lrBalance < 0 ? `L +${Math.abs(state.lrBalance)}` : `R +${state.lrBalance}`); }
     $('slVL').value = state.volLevAmt; $('valVL').textContent = `${state.volLevAmt} / 10`;
     $('slIeqAmt').value = state.ieqAmt; $('valIeqAmt').textContent = `${state.ieqAmt} / 16`;
     document.querySelectorAll('#cutoffChips .chip-btn').forEach(b => b.classList.toggle('active', +b.dataset.hz === +state.bassCutoff));
@@ -1826,7 +1967,7 @@
     buildEqBars();
 
     // Settings tab
-    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v9.0.0)' : 'Install Dolby Atmos QS App');
+    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v9.1.0)' : 'Install Dolby Atmos QS App');
     $('rearmBtn').style.display = state.status.safeMode ? 'flex' : 'none';
     renderStats();
   }
@@ -1904,6 +2045,13 @@
     if (c.volLevAmt !== undefined) state.volLevAmt = +c.volLevAmt;
     if (c.ieqAmt !== undefined) state.ieqAmt = +c.ieqAmt;
     if (c.reverbSupp !== undefined) state.reverbSupp = !!c.reverbSupp;
+    if (c.soundEngine) state.soundEngine = c.soundEngine;
+    if (c.adaptSound) state.adaptSound = c.adaptSound;
+    if (c.uhqMode) state.uhqMode = c.uhqMode;
+    if (c.boostDialogue !== undefined) state.boostDialogue = !!c.boostDialogue;
+    if (c.loudnessNorm !== undefined) state.loudnessNorm = !!c.loudnessNorm;
+    if (c.earphoneMatch) state.earphoneMatch = c.earphoneMatch;
+    if (c.lrBalance !== undefined) state.lrBalance = +c.lrBalance;
     if (c.haptics !== undefined) state.haptics = (+c.haptics || c.haptics === true) ? 1 : 0;
     if (j.appProfiles && typeof j.appProfiles === 'object') state.appProfiles = j.appProfiles;
     buildWave(state.mode);
@@ -1979,6 +2127,9 @@
       dialogEnable: state.dialogEnable, dialogAmt: state.dialogAmt,
       volLevEnable: state.volLevEnable, calibBoost: state.calibBoost,
       bassCutoff: state.bassCutoff, spatialMode: state.spatialMode, volLevAmt: state.volLevAmt, ieqAmt: state.ieqAmt, reverbSupp: state.reverbSupp,
+      soundEngine: state.soundEngine, adaptSound: state.adaptSound, uhqMode: state.uhqMode,
+      boostDialogue: state.boostDialogue, loudnessNorm: state.loudnessNorm,
+      earphoneMatch: state.earphoneMatch, lrBalance: state.lrBalance,
       ieqPreset: state.ieqPreset, geqCurve: state.geqCurve.join(',')
     };
     if (IS_NATIVE) {
@@ -1995,7 +2146,10 @@
         `VIRT_ENABLE=${state.virtEnable}`, `STEREO_WIDEN=${state.stereoWiden}`,
         `DIALOG_ENABLE=${state.dialogEnable}`, `DIALOG_AMT=${state.dialogAmt}`,
         `VOL_LEV_ENABLE=${state.volLevEnable}`, `CALIB_BOOST=${state.calibBoost}`,
-        `IEQ_PRESET=${state.ieqPreset}`, `GEQ_ENABLE=true`, `GEQ_CURVE=${state.geqCurve.join(',')}`
+        `IEQ_PRESET=${state.ieqPreset}`, `GEQ_ENABLE=true`, `GEQ_CURVE=${state.geqCurve.join(',')}`,
+        `SOUND_ENGINE=${state.soundEngine}`, `ADAPT_SOUND=${state.adaptSound}`, `UHQ_MODE=${state.uhqMode}`,
+        `BOOST_DIALOGUE=${state.boostDialogue}`, `LOUDNESS_NORM=${state.loudnessNorm}`,
+        `EARPHONE_MATCH=${state.earphoneMatch}`, `LR_BALANCE=${state.lrBalance}`
       ].join('\n');
       const r = await ksuExec(`cat <<'EOF' > "${tmp}"\n${lines}\nEOF\nsh "${CTL}" apply "${tmp}"; rm -f "${tmp}"`);
       try { toast(JSON.parse(r.stdout.trim()).message || 'Applied'); }
@@ -2165,7 +2319,7 @@
       const r = await ksuExec(`sh "${CTL}" diag`);
       out.textContent = r.stdout || r.stderr || 'No output';
     } else {
-      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v9.0.0';
+      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v9.1.0';
     }
   };
   $('resetBtn').onclick = async () => {
@@ -2198,7 +2352,7 @@
   });
 
 
-  // ── v9.0.0 Studio Pro Features: Haptics, A/B, Tone Macros, Custom Presets, Test Tones, Sleep Timer, Backup ──
+  // ── v9.1.0 Studio Pro Features: Haptics, A/B, Tone Macros, Custom Presets, Test Tones, Sleep Timer, Backup ──
   function buzz(ms) {
     if (state.haptics !== 1) return;
     try {
@@ -2434,6 +2588,175 @@
     if (IS_NATIVE && window.DolbyNative.requestIgnoreBattery) window.DolbyNative.requestIgnoreBattery();
     else toast('Open App Info > Battery > Unrestricted');
   };
+  // ── v9.1.0 Flagship Fusion: Samsung S26 Ultra + Xiaomi 18 Pro Max ──
+  const GENRE_EQ = {
+    balanced:   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    pop:        [24,32,24,8,-8,-16,-8,16,32,48,48,32,16,8,16,32,48,40,32,16],
+    classic:    [56,48,32,16,0,-16,-16,0,0,16,24,16,24,40,56,64,56,48,40,32],
+    jazz:       [48,40,24,16,-16,-24,-16,8,24,32,24,16,32,48,56,48,40,32,24,16],
+    rock:       [64,56,40,24,-16,-32,-24,0,24,40,48,56,64,56,48,56,64,56,48,32],
+    bass_boost: [112,104,88,64,40,16,0,-8,-8,0,0,0,0,0,0,0,0,0,0,0],
+    treble:     [0,0,0,0,0,0,0,0,8,16,24,32,48,64,80,88,96,88,72,56]
+  };
+  document.querySelectorAll('#genreEqChips .chip-btn').forEach(b => b.onclick = () => {
+    const curve = GENRE_EQ[b.dataset.geq];
+    if (!curve) return;
+    state.geqCurve = curve.slice();
+    state.mode = 'custom';
+    document.querySelectorAll('#genreEqChips .chip-btn').forEach(x => x.classList.toggle('active', x === b));
+    buildEqBars();
+    buzz(12);
+    applyCustom();
+    toast(`EQ: ${b.textContent}`);
+  });
+
+  function pushFusionPref(key, val, ksuKey, msg) {
+    state[key] = val;
+    buzz(12);
+    renderUI();
+    if (IS_NATIVE) window.DolbyNative.setPref(key, String(val));
+    else if (IS_KSU) ksuExec(`sh "${CTL}" set_prefs ${ksuKey}=${val}`);
+    if (msg) toast(msg);
+  }
+
+  document.querySelectorAll('#soundEngineSeg .seg-btn').forEach(b => b.onclick = () => {
+    const v = b.dataset.eng;
+    const lbl = v === 'hypersound' ? 'HyperSound (Xiaomi)' : (v === 'original' ? 'Original Reference' : 'Dolby Atmos');
+    pushFusionPref('soundEngine', v, 'sound_engine', lbl);
+  });
+  document.querySelectorAll('#adaptSoundChips .chip-btn').forEach(b => b.onclick = () => {
+    pushFusionPref('adaptSound', b.dataset.ad, 'adapt_sound', `Adapt Sound: ${b.textContent}`);
+  });
+  document.querySelectorAll('#uhqSeg .seg-btn').forEach(b => b.onclick = () => {
+    pushFusionPref('uhqMode', b.dataset.uhq, 'uhq_mode', `UHQ Upscaler: ${b.textContent}`);
+  });
+  $('swBoostDlg').onclick = () => {
+    const next = !state.boostDialogue;
+    pushFusionPref('boostDialogue', next, 'boost_dialogue', next ? 'Boost Dialogue ON' : 'Boost Dialogue OFF');
+  };
+  $('swLoudNorm').onclick = () => {
+    const next = !state.loudnessNorm;
+    pushFusionPref('loudnessNorm', next, 'loudness_norm', next ? 'Loudness Normalization ON' : 'Loudness Norm OFF');
+  };
+  document.querySelectorAll('#earMatchChips .chip-btn').forEach(b => b.onclick = () => {
+    pushFusionPref('earphoneMatch', b.dataset.em, 'earphone_match', `Earphone Match: ${b.textContent}`);
+  });
+
+  let balTimer = null;
+  function sendBalance(v) {
+    state.lrBalance = v;
+    $('valBal').textContent = v === 0 ? 'Center' : (v < 0 ? `L +${Math.abs(v)}` : `R +${v}`);
+    clearTimeout(balTimer);
+    balTimer = setTimeout(() => {
+      if (IS_NATIVE && window.DolbyNative.setBalance) window.DolbyNative.setBalance(v);
+      else if (IS_KSU) ksuExec(`sh "${CTL}" set_balance ${v}`);
+    }, 120);
+  }
+  $('slBal').oninput = e => sendBalance(+e.target.value);
+  $('balCenterBtn').onclick = () => { $('slBal').value = 0; sendBalance(0); buzz(10); toast('Balance centered'); };
+
+  // Quick Hearing Check (Samsung Adapt Sound auto-calibration via Web Audio API)
+  const HEAR_STEPS = [
+    { hz: 1000, lbl: '1 kHz', gain: 0.045 },
+    { hz: 4000, lbl: '4 kHz', gain: 0.040 },
+    { hz: 8000, lbl: '8 kHz', gain: 0.038 }
+  ];
+  let hearIdx = -1, hearScore = 0, hearOsc = null, hearGain = null;
+  function stopHearTone() {
+    try { hearOsc && hearOsc.stop(); hearOsc && hearOsc.disconnect(); } catch (e) {}
+    try { hearGain && hearGain.disconnect(); } catch (e) {}
+    hearOsc = hearGain = null;
+  }
+  function runHearStep() {
+    stopHearTone();
+    if (hearIdx < 0 || hearIdx >= HEAR_STEPS.length) {
+      $('hearBox').classList.remove('show');
+      if (hearIdx >= HEAR_STEPS.length) {
+        const rec = hearScore >= 5 ? 'u30' : (hearScore >= 3 ? '30_60' : 'o60');
+        const label = rec === 'u30' ? 'Under 30' : (rec === '30_60' ? '30–60' : 'Over 60');
+        pushFusionPref('adaptSound', rec, 'adapt_sound', `Adapt Sound set to ${label}`);
+      }
+      hearIdx = -1;
+      return;
+    }
+    const st = HEAR_STEPS[hearIdx];
+    $('hearBox').classList.add('show');
+    $('hearTitle').textContent = `Quick Hearing Check (${hearIdx + 1}/${HEAR_STEPS.length})`;
+    $('hearSub').textContent = `Playing soft ${st.lbl} tone — can you hear it clearly?`;
+    try {
+      stopTone();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      hearGain = audioCtx.createGain();
+      hearGain.gain.value = st.gain;
+      hearOsc = audioCtx.createOscillator();
+      hearOsc.type = 'sine';
+      hearOsc.frequency.value = st.hz;
+      hearOsc.connect(hearGain);
+      hearGain.connect(audioCtx.destination);
+      hearOsc.start();
+    } catch (e) { toast('Audio check unavailable'); }
+  }
+  $('hearingTestBtn').onclick = () => {
+    buzz(12);
+    if (hearIdx >= 0) { hearIdx = -1; runHearStep(); return; }
+    hearIdx = 0; hearScore = 0; runHearStep();
+  };
+  $('hearYes').onclick = () => { hearScore += 2; hearIdx++; buzz(10); runHearStep(); };
+  $('hearBarely').onclick = () => { hearScore += 1; hearIdx++; buzz(10); runHearStep(); };
+  $('hearNo').onclick = () => { hearIdx = -1; stopHearTone(); $('hearBox').classList.remove('show'); toast('Hearing check stopped'); };
+
+  // Speaker Clean (Xiaomi HyperOS 165 Hz Sonic Eject)
+  let cleanTimer = null, cleanOsc = null, cleanGain = null, cleanStart = 0, cleanPulse = null;
+  function stopSpeakerClean(done) {
+    clearInterval(cleanTimer); clearInterval(cleanPulse);
+    cleanTimer = cleanPulse = null;
+    try { cleanOsc && cleanOsc.stop(); cleanOsc && cleanOsc.disconnect(); } catch (e) {}
+    try { cleanGain && cleanGain.disconnect(); } catch (e) {}
+    cleanOsc = cleanGain = null;
+    $('cleanSpkBtn').textContent = 'Start 30s Speaker Clean';
+    $('cleanBar').classList.remove('show');
+    $('cleanFill').style.width = '0%';
+    if (done) toast('Speaker Clean finished!');
+  }
+  $('cleanSpkBtn').onclick = () => {
+    buzz(14);
+    if (cleanTimer) { stopSpeakerClean(false); toast('Speaker Clean stopped'); return; }
+    try {
+      stopTone();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      cleanGain = audioCtx.createGain();
+      cleanGain.gain.value = 0.55;
+      cleanOsc = audioCtx.createOscillator();
+      cleanOsc.type = 'sine';
+      cleanOsc.frequency.value = 165;
+      cleanOsc.connect(cleanGain);
+      cleanGain.connect(audioCtx.destination);
+      cleanOsc.start();
+      cleanStart = Date.now();
+      let phase = 0;
+      $('cleanBar').classList.add('show');
+      $('cleanSpkBtn').textContent = 'Stop Speaker Clean (30s)';
+      cleanPulse = setInterval(() => {
+        if (!cleanOsc || !cleanGain || !audioCtx) return;
+        phase = (phase + 1) % 6;
+        const f = [165, 195, 225, 255, 180, 165][phase];
+        cleanOsc.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.08);
+        cleanGain.gain.setTargetAtTime(phase % 2 === 0 ? 0.65 : 0.22, audioCtx.currentTime, 0.06);
+      }, 450);
+      cleanTimer = setInterval(() => {
+        const elapsed = Date.now() - cleanStart;
+        const pct = Math.min(100, Math.round((elapsed / 30000) * 100));
+        const rem = Math.max(0, Math.ceil((30000 - elapsed) / 1000));
+        $('cleanFill').style.width = pct + '%';
+        $('cleanSpkBtn').textContent = `Stop Speaker Clean (${rem}s)`;
+        if (elapsed >= 30000) stopSpeakerClean(true);
+      }, 250);
+      toast('Speaker Clean started (raise volume to ~80%)');
+    } catch (e) { toast('Speaker Clean unavailable in this WebView'); }
+  };
+
   $('hapticToggle').onclick = () => {
     state.haptics = state.haptics ? 0 : 1;
     try { localStorage.setItem('dolby_haptics_v8', String(state.haptics)); } catch (e) {}

@@ -49,7 +49,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 
 /**
- * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v9.0.0.
+ * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v9.1.0.
  * - Sets content view BEFORE touching WindowInsetsController.
  * - Defers AudioEffect attach (with native JNI crash guard) so UI always opens in < 100 ms.
  * - Falls back to a sleek native dark Material 3 UI if WebView ever throws on any Android 16 ROM.
@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
             String routeKey = ProfileStore.currentRouteKey(MainActivity.this);
             JSONObject root = new JSONObject();
             try {
-                root.put("version", "9.0.0");
+                root.put("version", "9.1.0");
                 root.put("dspBase", "Moto DAX3 3.8.5.20");
                 root.put("developer", "PikaBhau");
                 root.put("device", Build.DEVICE);
@@ -460,6 +460,16 @@ public class MainActivity extends Activity {
                 cfg.volLevAmt = j.optInt("volLevAmt", cfg.volLevAmt);
                 cfg.ieqPreset = j.optInt("ieqPreset", cfg.ieqPreset);
                 cfg.ieqAmt = j.optInt("ieqAmt", cfg.ieqAmt);
+                cfg.soundEngine = j.optString("soundEngine", cfg.soundEngine);
+                cfg.adaptSound = j.optString("adaptSound", cfg.adaptSound);
+                cfg.uhqMode = j.optString("uhqMode", cfg.uhqMode);
+                cfg.boostDialogue = j.optBoolean("boostDialogue", cfg.boostDialogue);
+                cfg.loudnessNorm = j.optBoolean("loudnessNorm", cfg.loudnessNorm);
+                cfg.earphoneMatch = j.optString("earphoneMatch", cfg.earphoneMatch);
+                if (j.has("lrBalance")) {
+                    cfg.lrBalance = Math.max(-10, Math.min(10, j.optInt("lrBalance", cfg.lrBalance)));
+                    ProfileStore.applyMasterBalanceAsync(cfg.lrBalance);
+                }
                 if (j.has("geqCurve")) {
                     cfg.geqCurve = ProfileStore.parseIntArray(j.optString("geqCurve"));
                 }
@@ -481,9 +491,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setBalance(int val) {
+            ProfileStore.Config cfg = ProfileStore.load(MainActivity.this);
+            cfg.lrBalance = Math.max(-10, Math.min(10, val));
+            ProfileStore.save(MainActivity.this, cfg);
+            ProfileStore.applyMasterBalanceAsync(cfg.lrBalance);
+            ProfileStore.syncToModuleAsync(cfg);
+        }
+
+        @JavascriptInterface
         public void setPref(String key, String val) {
             ProfileStore.Config cfg = ProfileStore.load(MainActivity.this);
             int iv = "1".equals(val) || "true".equalsIgnoreCase(val) ? 1 : 0;
+            boolean bval = iv == 1;
             if ("autoSwitch".equals(key)) {
                 cfg.autoSwitch = iv;
                 if (iv == 1) {
@@ -504,6 +524,24 @@ public class MainActivity extends Activity {
                 cfg.keepAlive = iv;
             } else if ("autoEnableHp".equals(key)) {
                 cfg.autoEnableHp = iv;
+            } else if ("soundEngine".equals(key)) {
+                cfg.soundEngine = val;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("adaptSound".equals(key)) {
+                cfg.adaptSound = val;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("uhqMode".equals(key)) {
+                cfg.uhqMode = val;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("boostDialogue".equals(key)) {
+                cfg.boostDialogue = bval;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("loudnessNorm".equals(key)) {
+                cfg.loudnessNorm = bval;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("earphoneMatch".equals(key)) {
+                cfg.earphoneMatch = val;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             }
             ProfileStore.save(MainActivity.this, cfg);
             ProfileStore.syncToModuleAsync(cfg);
@@ -608,7 +646,9 @@ public class MainActivity extends Activity {
                 sb.append(" (").append(DolbyEffectBridge.getLastError()).append(")");
             }
             sb.append("\nPunch FX   : ").append(DolbyEffectBridge.isPunchActive() ? "ACTIVE (Zero-Gap)" : "OFF");
-            sb.append("\nKeep-Alive : ").append(ProfileStore.load(MainActivity.this).keepAlive == 1 ? "ON" : "OFF").append(" (Re-locked ").append(DolbyEffectBridge.getRelockCount()).append("x)");
+            ProfileStore.Config dc = ProfileStore.load(MainActivity.this);
+            sb.append("\nKeep-Alive : ").append(dc.keepAlive == 1 ? "ON" : "OFF").append(" (Re-locked ").append(DolbyEffectBridge.getRelockCount()).append("x)");
+            sb.append("\nStyle/EQ   : ").append(dc.soundEngine).append(" | Adapt=").append(dc.adaptSound).append(" | UHQ=").append(dc.uhqMode).append(" | Match=").append(dc.earphoneMatch).append(" | Bal=").append(dc.lrBalance);
             sb.append("\nRegistered : ").append(DolbyEffectBridge.isEffectRegistered() ? "YES (dap_mod)" : "NO");
             sb.append("\nRoute      : ").append(ProfileStore.routeDisplayName(ProfileStore.currentRouteKey(MainActivity.this)));
             sb.append("\n\n");

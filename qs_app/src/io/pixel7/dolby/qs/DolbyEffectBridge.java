@@ -226,7 +226,7 @@ final class DolbyEffectBridge {
     static synchronized void ensureEnforced(Context ctx) {
         if (ctx != null) appCtx = ctx.getApplicationContext();
         ProfileStore.Config cfg = ctx != null ? ProfileStore.load(ctx) : null;
-        if (cfg == null || cfg.enabled != 1) return;
+        if (cfg == null || cfg.enabled != 1 || "original".equals(cfg.soundEngine)) return;
 
         boolean dropped = false;
         try {
@@ -317,7 +317,9 @@ final class DolbyEffectBridge {
 
     private static void applyPunchLayer(ProfileStore.Config cfg) {
         ensurePunchAttached();
-        boolean on = cfg.enabled == 1;
+        boolean isOrig = "original".equals(cfg.soundEngine);
+        boolean isHyper = "hypersound".equals(cfg.soundEngine);
+        boolean on = cfg.enabled == 1 && !isOrig;
         String mode = ProfileStore.normMode(cfg.mode);
 
         int gainMb = 0, bassStr = 0, virtStr = 0;
@@ -334,15 +336,27 @@ final class DolbyEffectBridge {
             else if ("music".equals(mode)) gainMb = Math.max(gainMb, 440);
             else if ("concert".equals(mode)) gainMb = Math.max(gainMb, 480);
             else if ("mood".equals(mode)) gainMb = Math.max(gainMb, 460);
+
+            // Samsung UHQ Upscaler clean headroom lift
+            if ("bit".equals(cfg.uhqMode)) gainMb += 25;
+            else if ("bit_bw".equals(cfg.uhqMode)) gainMb += 45;
+
+            // Samsung Loudness Normalization keeps dynamics even & balanced
+            if (cfg.loudnessNorm) gainMb = Math.round((gainMb + 380) * 0.5f);
+
+            // Xiaomi HyperSound keeps crisp natural clarity instead of heavy compression
+            if (isHyper) gainMb = Math.round(gainMb * 0.92f);
+
             gainMb = Math.max(120, Math.min(760, gainMb));
             if (cfg.safeHeadroom == 1 && gainMb > 420) gainMb = 420;
 
-            if (cfg.bassEnable) {
+            if (cfg.bassEnable && !cfg.boostDialogue) {
                 bassStr = Math.max(0, Math.min(1000, Math.round(cfg.bassBoost * 2.55f)));
                 if ("bass".equals(mode)) bassStr = 960;
                 else if ("movie".equals(mode)) bassStr = Math.max(bassStr, 720);
                 else if ("music".equals(mode)) bassStr = Math.max(bassStr, 620);
                 else if ("mood".equals(mode)) bassStr = Math.max(bassStr, 660);
+                if (isHyper) bassStr = Math.max(240, Math.round(bassStr * 0.85f));
             }
             if (cfg.virtEnable) {
                 virtStr = Math.max(0, Math.min(1000, Math.round(cfg.stereoWiden * 6.0f)));
@@ -350,6 +364,9 @@ final class DolbyEffectBridge {
                 else if ("theater".equals(cfg.spatialMode)) virtStr = Math.max(virtStr, 880);
                 else if ("wide".equals(cfg.spatialMode)) virtStr = Math.max(virtStr, 740);
                 else if ("game".equals(mode)) virtStr = Math.max(virtStr, 920);
+                if (isHyper) virtStr = Math.min(1000, Math.max(virtStr, 760));
+                if ("bit_bw".equals(cfg.uhqMode)) virtStr = Math.min(1000, virtStr + 80);
+                if ("over_ear".equals(cfg.earphoneMatch)) virtStr = Math.min(1000, virtStr + 90);
             }
         }
 
@@ -373,17 +390,19 @@ final class DolbyEffectBridge {
         } catch (Throwable ignored) {}
         try {
             if (equalizer != null) {
-                if (on && cfg.geqCurve != null && cfg.geqCurve.length == 20) {
+                int[] eff = ProfileStore.effectiveGeqCurve(cfg);
+                if (on && eff.length == 20) {
                     short bands = equalizer.getNumberOfBands();
                     short[] range = equalizer.getBandLevelRange();
                     short minMb = range != null && range.length > 0 ? range[0] : -1500;
                     short maxMb = range != null && range.length > 1 ? range[1] : 1500;
                     for (short b = 0; b < bands; b++) {
                         int idx = Math.min(19, Math.round((b / Math.max(1f, (float) (bands - 1))) * 19f));
-                        int mb = Math.round((cfg.geqCurve[idx] / 16f) * 100f);
+                        int mb = Math.round((eff[idx] / 16f) * 100f);
                         equalizer.setBandLevel(b, (short) Math.max(minMb, Math.min(maxMb, mb)));
                     }
-                    equalizer.setEnabled(!"flat".equals(mode));
+                    boolean hasComp = !"off".equals(cfg.adaptSound) || !"off".equals(cfg.uhqMode) || cfg.boostDialogue || !"standard".equals(cfg.earphoneMatch) || isHyper;
+                    equalizer.setEnabled(!"flat".equals(mode) || hasComp);
                 } else {
                     equalizer.setEnabled(false);
                 }
@@ -393,7 +412,8 @@ final class DolbyEffectBridge {
 
     static synchronized boolean applyConfig(Context ctx, ProfileStore.Config cfg) {
         if (ctx != null) appCtx = ctx.getApplicationContext();
-        boolean on = cfg.enabled == 1;
+        boolean isOrig = "original".equals(cfg.soundEngine);
+        boolean on = cfg.enabled == 1 && !isOrig;
         boolean okDax = false;
         reapplying = true;
         try {
@@ -401,18 +421,25 @@ final class DolbyEffectBridge {
                 try {
                     int profile = ProfileStore.profileIdForMode(cfg.mode);
                     if (on) {
+                        int[] eff = ProfileStore.effectiveGeqCurve(cfg);
+                        int dlgEn = (cfg.dialogEnable || cfg.boostDialogue) ? 1 : 0;
+                        int dlgAmt = cfg.boostDialogue ? Math.max(cfg.dialogAmt, 14) : cfg.dialogAmt;
+                        int vlEn = (cfg.volLevEnable || cfg.loudnessNorm) ? 1 : 0;
+                        int widen = cfg.stereoWiden;
+                        if ("hypersound".equals(cfg.soundEngine)) widen = Math.min(160, widen + 20);
+                        if ("bit_bw".equals(cfg.uhqMode)) widen = Math.min(160, widen + 16);
+                        if ("over_ear".equals(cfg.earphoneMatch)) widen = Math.min(160, widen + 12);
+
                         setIntParam(EFFECT_PARAM_PROFILE, profile);
-                        setDapParam(profile, PARAM_BASS_ENHANCER_ENABLE, cfg.bassEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_BASS_ENHANCER_ENABLE, (cfg.bassEnable && !cfg.boostDialogue) ? 1 : 0);
                         setDapParam(profile, PARAM_HEADPHONE_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
                         setDapParam(profile, PARAM_SPEAKER_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
-                        setDapParam(profile, PARAM_VOLUME_LEVELER_ENABLE, cfg.volLevEnable ? 1 : 0);
-                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_ENABLE, cfg.dialogEnable ? 1 : 0);
-                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_AMOUNT, cfg.dialogAmt);
-                        setDapParam(profile, PARAM_STEREO_WIDENING_AMOUNT, cfg.stereoWiden);
-                        setDapParam(profile, PARAM_IEQ_PRESET, cfg.ieqPreset);
-                        if (cfg.geqCurve != null && cfg.geqCurve.length == 20) {
-                            setDapParam(profile, PARAM_GEQ_BAND_GAINS, cfg.geqCurve);
-                        }
+                        setDapParam(profile, PARAM_VOLUME_LEVELER_ENABLE, vlEn);
+                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_ENABLE, dlgEn);
+                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_AMOUNT, dlgAmt);
+                        setDapParam(profile, PARAM_STEREO_WIDENING_AMOUNT, widen);
+                        setDapParam(profile, PARAM_IEQ_PRESET, "hypersound".equals(cfg.soundEngine) ? 1 : cfg.ieqPreset);
+                        setDapParam(profile, PARAM_GEQ_BAND_GAINS, eff);
                         setIntParam(EFFECT_PARAM_ENABLE, 1);
                         daxEffect.setEnabled(true);
                     } else {

@@ -1,5 +1,20 @@
 # Changelog
 
+## v9.1.0 — Flagship Fusion Edition: S26 Ultra + Xiaomi 18 Pro Max (by PikaBhau)
+- **Samsung Galaxy S26 Ultra (One UI 8.5) Features:**
+  - **Adapt Sound:** `Off` / `Under 30` / `30–60` / `Over 60` / `Soft` / `Clear` hearing-profile EQ compensation.
+  - **Quick Hearing Check:** 3-step offline tone test (1 kHz / 4 kHz / 8 kHz) that auto-picks your Adapt Sound profile.
+  - **UHQ Upscaler:** `Off` / `Bit Upscaling` / `Bit & Bandwidth` harmonic air & stereo extension (respects Safe Headroom).
+  - **Boost Dialogue:** One UI 8.5-style voice isolation (cuts sub-160 Hz rumble, lifts 1.2–4 kHz speech intelligibility, engages DAX3 Dialogue Enhancer).
+  - **Loudness Normalization:** Dedicated auto-leveler toggle keeping quiet & loud tracks consistent.
+  - **One-Tap Genre EQ Presets:** `Balanced`, `Pop`, `Classic`, `Jazz`, `Rock`, `Bass+`, `Treble+`.
+- **Xiaomi 18 Pro Max (HyperOS 4) Features:**
+  - **Sound Engine Selector:** Switch live between **`Dolby Atmos`**, **`HyperSound`** (Xiaomi Sound-inspired crisp wide Hi-Fi curve), and **`Original`** (flat reference bypass with Keep-Alive intact).
+  - **Earphone / IEM Acoustic Match:** `Standard` / `In-Ear` / `Over-Ear` / `TWS Buds`.
+  - **L / R Channel Balance:** `-10` to `+10` system stereo balance via `master_balance` (root).
+  - **Speaker Clean (165 Hz Sonic Eject):** 30-second pulsing sweep to clear dust/water from speaker grilles.
+- **Versioning:** Switched to clean point updates (`v9.0.0` → `v9.1.0`, `versionCode=910`).
+
 ## v9.0.0 — Always-On Keep-Alive Edition (by PikaBhau)
 - **Fixed Effects Dropping Out After Time (Always-On Keep-Alive):**
   - Previously `DolbyMonitorService` stopped itself when Per-App Auto-Switch and Device Memory were off, allowing Android to kill the process and destroy session-0 AudioEffects.

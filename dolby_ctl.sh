@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v9.0.0 (Universal arm64) - Backend Controller
+# Dolby Atmos 64-bit Studio v9.1.0 (Universal arm64) - Backend Controller
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90 libswdap.so)
 # Developer: PikaBhau
 # Pure POSIX sh + awk (zero external deps on Android)
@@ -243,11 +243,18 @@ cmd_get_config() {
   keep_alive="$(read_cfg_var KEEP_ALIVE 1)"
   auto_hp="$(read_cfg_var AUTO_ENABLE_HP 0)"
   sp_mode="$(read_cfg_var SPATIAL_MODE standard)"
+  snd_eng="$(read_cfg_var SOUND_ENGINE dolby)"
+  adapt_snd="$(read_cfg_var ADAPT_SOUND off)"
+  uhq_mode="$(read_cfg_var UHQ_MODE off)"
+  boost_dlg="$(read_cfg_var BOOST_DIALOGUE false)"
+  loud_norm="$(read_cfg_var LOUDNESS_NORM false)"
+  ep_match="$(read_cfg_var EARPHONE_MATCH standard)"
+  lr_bal="$(read_cfg_var LR_BALANCE 0)"
   auto_switch="$(read_cfg_var AUTO_SWITCH 0)"
   dev_mem="$(read_cfg_var DEVICE_MEMORY 0)"
 
   cat <<EOF
-{"enabled":$enabled,"mode":"$mode","modeLabel":"$(mode_label "$mode")","profileId":$(mode_profile_id "$mode"),"endpoint":"$endpoint","bassEnable":$bass_en,"bassBoost":$bass_boost,"bassCutoff":$bass_cut,"virtualBass":$vbass,"virtEnable":$virt_en,"surroundBoost":$surr_boost,"surrDec":$surr_dec,"reverbSupp":$rev_supp,"volLevEnable":$vl_en,"volLevAmt":$vl_amt,"volmaxBoost":$vmax,"calibBoost":$calib,"dialogEnable":$dlg_en,"dialogAmt":$dlg_amt,"stereoWiden":$stereo_w,"ieqEnable":$ieq_en,"ieqPreset":$ieq_pre,"ieqAmt":$ieq_amt,"geqEnable":$geq_en,"geqCurve":"$geq_curve","streamMode":$stream_mode,"bootGuard":$boot_guard,"liveReload":$live_reload,"safeHeadroom":$safe_hr,"keepAlive":$keep_alive,"autoEnableHp":$auto_hp,"spatialMode":"$sp_mode","autoSwitch":$auto_switch,"deviceMemory":$dev_mem}
+{"enabled":$enabled,"mode":"$mode","modeLabel":"$(mode_label "$mode")","profileId":$(mode_profile_id "$mode"),"endpoint":"$endpoint","bassEnable":$bass_en,"bassBoost":$bass_boost,"bassCutoff":$bass_cut,"virtualBass":$vbass,"virtEnable":$virt_en,"surroundBoost":$surr_boost,"surrDec":$surr_dec,"reverbSupp":$rev_supp,"volLevEnable":$vl_en,"volLevAmt":$vl_amt,"volmaxBoost":$vmax,"calibBoost":$calib,"dialogEnable":$dlg_en,"dialogAmt":$dlg_amt,"stereoWiden":$stereo_w,"ieqEnable":$ieq_en,"ieqPreset":$ieq_pre,"ieqAmt":$ieq_amt,"geqEnable":$geq_en,"geqCurve":"$geq_curve","streamMode":$stream_mode,"bootGuard":$boot_guard,"liveReload":$live_reload,"safeHeadroom":$safe_hr,"keepAlive":$keep_alive,"autoEnableHp":$auto_hp,"spatialMode":"$sp_mode","soundEngine":"$snd_eng","adaptSound":"$adapt_snd","uhqMode":"$uhq_mode","boostDialogue":$boost_dlg,"loudnessNorm":$loud_norm,"earphoneMatch":"$ep_match","lrBalance":$lr_bal,"autoSwitch":$auto_switch,"deviceMemory":$dev_mem}
 EOF
 }
 
@@ -284,7 +291,7 @@ cmd_status() {
   dev_mem="$(cat "$DEV_MEM_FILE" 2>/dev/null)"
   [ -z "$dev_mem" ] && dev_mem="{}"
 
-  printf '{"version":"9.0.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
+  printf '{"version":"9.1.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
     "$(json_escape "$dev")" "$(json_escape "$model")" "$(json_escape "$rel")" "$(json_escape "$sdk")" \
     "$(json_escape "$abi")" "$(json_escape "$sel")" "$(json_escape "$meta")" "$(json_escape "$dms_pid")" \
     "$(json_escape "$sysui_pid")" "$(json_escape "$af_pid")" "$effects_ok" "$lshal_ok" "$af_ok" \
@@ -500,6 +507,13 @@ SAFE_HEADROOM=$SAFE_HEADROOM
 KEEP_ALIVE=$KEEP_ALIVE
 AUTO_ENABLE_HP=$AUTO_ENABLE_HP
 SPATIAL_MODE=$SPATIAL_MODE
+SOUND_ENGINE=$SOUND_ENGINE
+ADAPT_SOUND=$ADAPT_SOUND
+UHQ_MODE=$UHQ_MODE
+BOOST_DIALOGUE=$BOOST_DIALOGUE
+LOUDNESS_NORM=$LOUDNESS_NORM
+EARPHONE_MATCH=$EARPHONE_MATCH
+LR_BALANCE=$LR_BALANCE
 AUTO_SWITCH=$AUTO_SWITCH
 DEVICE_MEMORY=$DEVICE_MEMORY
 EOF
@@ -624,6 +638,13 @@ load_current_vars() {
   KEEP_ALIVE="$(clamp_int "$(read_cfg_var KEEP_ALIVE 1)" 0 1 1)"
   AUTO_ENABLE_HP="$(clamp_int "$(read_cfg_var AUTO_ENABLE_HP 0)" 0 1 0)"
   SPATIAL_MODE="$(read_cfg_var SPATIAL_MODE standard)"
+  SOUND_ENGINE="$(read_cfg_var SOUND_ENGINE dolby)"
+  ADAPT_SOUND="$(read_cfg_var ADAPT_SOUND off)"
+  UHQ_MODE="$(read_cfg_var UHQ_MODE off)"
+  BOOST_DIALOGUE="$(norm_bool "$(read_cfg_var BOOST_DIALOGUE false)")"
+  LOUDNESS_NORM="$(norm_bool "$(read_cfg_var LOUDNESS_NORM false)")"
+  EARPHONE_MATCH="$(read_cfg_var EARPHONE_MATCH standard)"
+  LR_BALANCE="$(clamp_int "$(read_cfg_var LR_BALANCE 0)" -10 10 0)"
   AUTO_SWITCH="$(clamp_int "$(read_cfg_var AUTO_SWITCH 0)" 0 1 0)"
   DEVICE_MEMORY="$(clamp_int "$(read_cfg_var DEVICE_MEMORY 0)" 0 1 0)"
 }
@@ -665,6 +686,13 @@ cmd_apply() {
         KEEP_ALIVE) KEEP_ALIVE="$v" ;;
         AUTO_ENABLE_HP) AUTO_ENABLE_HP="$v" ;;
         SPATIAL_MODE) SPATIAL_MODE="$v" ;;
+        SOUND_ENGINE) SOUND_ENGINE="$v" ;;
+        ADAPT_SOUND) ADAPT_SOUND="$v" ;;
+        UHQ_MODE) UHQ_MODE="$v" ;;
+        BOOST_DIALOGUE) BOOST_DIALOGUE="$v" ;;
+        LOUDNESS_NORM) LOUDNESS_NORM="$v" ;;
+        EARPHONE_MATCH) EARPHONE_MATCH="$v" ;;
+        LR_BALANCE) LR_BALANCE="$v" ;;
         BOOT_GUARD) BOOT_GUARD="$v" ;;
         LIVE_RELOAD) LIVE_RELOAD="$v" ;;
         AUTO_SWITCH) AUTO_SWITCH="$v" ;;
@@ -702,6 +730,9 @@ cmd_apply() {
   STREAM_MODE="$(clamp_int "$STREAM_MODE" 0 2 0)"
   BOOT_GUARD="$(clamp_int "$BOOT_GUARD" 0 1 1)"
   LIVE_RELOAD="$(clamp_int "$LIVE_RELOAD" 0 1 0)"
+  BOOST_DIALOGUE="$(norm_bool "$BOOST_DIALOGUE")"
+  LOUDNESS_NORM="$(norm_bool "$LOUDNESS_NORM")"
+  LR_BALANCE="$(clamp_int "$LR_BALANCE" -10 10 0)"
   AUTO_SWITCH="$(clamp_int "$AUTO_SWITCH" 0 1 0)"
   DEVICE_MEMORY="$(clamp_int "$DEVICE_MEMORY" 0 1 0)"
 
@@ -768,6 +799,13 @@ cmd_set_prefs() {
       keep_alive=*)    KEEP_ALIVE="$(clamp_int "${1#*=}" 0 1 1)" ;;
       auto_enable_hp=*) AUTO_ENABLE_HP="$(clamp_int "${1#*=}" 0 1 0)" ;;
       spatial_mode=*)  SPATIAL_MODE="${1#*=}" ;;
+      sound_engine=*)  SOUND_ENGINE="${1#*=}" ;;
+      adapt_sound=*)   ADAPT_SOUND="${1#*=}" ;;
+      uhq_mode=*)      UHQ_MODE="${1#*=}" ;;
+      boost_dialogue=*) BOOST_DIALOGUE="$(norm_bool "${1#*=}")" ;;
+      loudness_norm=*) LOUDNESS_NORM="$(norm_bool "${1#*=}")" ;;
+      earphone_match=*) EARPHONE_MATCH="${1#*=}" ;;
+      lr_balance=*)    LR_BALANCE="$(clamp_int "${1#*=}" -10 10 0)"; apply_master_balance "$LR_BALANCE" ;;
       stream_mode=*)   STREAM_MODE="$(clamp_int "${1#*=}" 0 2 0)" ;;
       boot_guard=*)    BOOT_GUARD="$(clamp_int "${1#*=}" 0 1 1)" ;;
       endpoint=*)      ENDPOINT="${1#*=}" ;;
@@ -891,14 +929,30 @@ cmd_install_qs() {
   fi
   if echo "$out" | grep -q "Success"; then
     appops set "$QS_PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true
-    echo '{"ok":true,"message":"Installed Dolby Atmos QS v9.0.0! Grant root once if prompted."}'
+    echo '{"ok":true,"message":"Installed Dolby Atmos QS v9.1.0! Grant root once if prompted."}'
   else
     printf '{"ok":false,"error":"%s"}\n' "$(json_escape "$out")"
   fi
 }
 
+apply_master_balance() {
+  local raw="$(clamp_int "${1:-0}" -10 10 0)"
+  local fval
+  fval="$(awk -v v="$raw" 'BEGIN{printf "%.2f", v/10}')"
+  settings put system master_balance "$fval" >/dev/null 2>&1 || true
+}
+
+cmd_set_balance() {
+  load_current_vars
+  LR_BALANCE="$(clamp_int "${1:-0}" -10 10 0)"
+  write_cfg
+  apply_master_balance "$LR_BALANCE"
+  printf '{"ok":true,"lrBalance":%s}
+' "$LR_BALANCE"
+}
+
 cmd_diag() {
-  echo "=== Dolby Atmos 64-bit Studio v9.0.0 (Universal) Diagnostics ==="
+  echo "=== Dolby Atmos 64-bit Studio v9.1.0 (Universal) Diagnostics ==="
   echo "DSP Base : Moto Edge 30 Ultra DAX3_3.8.5.20_r1 (@ShadoV90)"
   echo "Dev      : PikaBhau"
   echo "Device   : $(getprop ro.product.model) ($(getprop ro.product.device))"
@@ -932,6 +986,7 @@ case "$1" in
   toggle)             cmd_toggle ;;
   set_mode)           shift; cmd_set_mode "$1" ;;
   set_prefs)          shift; cmd_set_prefs "$@" ;;
+  set_balance)        shift; cmd_set_balance "$1" ;;
   save_app_profiles)  shift; cmd_save_app_profiles "$@" ;;
   save_device_memory) shift; cmd_save_device_memory "$@" ;;
   list_apps)          cmd_list_apps ;;

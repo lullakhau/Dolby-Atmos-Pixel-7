@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v9.0.0 - Universal 64-bit (arm64-v8a) Android 11-16+ (HIDL Audio)
+# Dolby Atmos 64-bit Studio v9.1.0 - Universal 64-bit (arm64-v8a) Android 11-16+ (HIDL Audio)
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90)
 # Developer: PikaBhau
 # ZERO /system/priv-app APKs, ZERO /system/etc/permissions, ZERO SystemUI touchpoints!
@@ -7,7 +7,7 @@
 SKIPUNZIP=0
 ui_print " "
 ui_print "================================================"
-ui_print "  Dolby Atmos 64-bit Studio v9.0.0 (Universal) by PikaBhau  "
+ui_print "  Dolby Atmos 64-bit Studio v9.1.0 (Universal) by PikaBhau  "
 ui_print "  DSP: Moto DAX3 3.8.5.20 (@ShadoV90 libswdap)  "
 ui_print "  Dual-Engine Zero-Gap | Crash-Proof QS App     "
 ui_print "================================================"
@@ -226,10 +226,10 @@ chmod 0755 "$MODPATH"/*.sh 2>/dev/null
 
 ui_print " "
 ui_print "================================================"
-ui_print "  v9.0.0 Installed! (Universal · PikaBhau)             "
+ui_print "  v9.1.0 Installed! (Universal · PikaBhau)             "
 ui_print "  - DSP: Moto Edge 30 Ultra DAX3 3.8.5.20       "
 ui_print "  - Dual-Engine Zero-Gap (no audio pause!)      "
-ui_print "  - Animated M3 Dolby Atmos App (v9.0.0)     "
+ui_print "  - Animated M3 Dolby Atmos App (v9.1.0)     "
 ui_print "  - Zero /system/priv-app APKs (SystemUI-safe!) "
 ui_print "  - Per-App Profiles & Per-Device Audio Memory  "
 ui_print "  Reboot your device now!                      "

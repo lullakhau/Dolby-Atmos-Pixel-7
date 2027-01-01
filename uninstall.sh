@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v9.0.0 Universal (Dev: PikaBhau) - uninstall.sh
+# Dolby Atmos 64-bit Studio v9.1.0 Universal (Dev: PikaBhau) - uninstall.sh
 LOGDIR="/data/adb/logs"
 mkdir -p "$LOGDIR"
 exec 2>"$LOGDIR/DolbyAtmosPixel7_uninstall.log"

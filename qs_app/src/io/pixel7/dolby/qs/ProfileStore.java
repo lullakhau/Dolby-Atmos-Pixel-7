@@ -47,6 +47,14 @@ final class ProfileStore {
         int keepAlive = 1;
         int liveReload = 0;
         int safeHeadroom = 1;
+        // v9.1.0 Flagship Fusion (Samsung S26 Ultra + Xiaomi 18 Pro Max)
+        String soundEngine = "dolby";        // dolby | hypersound | original
+        String adaptSound = "off";           // off | u30 | 30_60 | o60 | soft | clear
+        String uhqMode = "off";              // off | bit | bit_bw
+        boolean boostDialogue = false;
+        boolean loudnessNorm = false;
+        String earphoneMatch = "standard";   // standard | in_ear | over_ear | tws
+        int lrBalance = 0;                   // -10 .. +10
 
         JSONObject toJson() {
             JSONObject o = new JSONObject();
@@ -79,6 +87,13 @@ final class ProfileStore {
                 o.put("keepAlive", keepAlive);
                 o.put("liveReload", liveReload);
                 o.put("safeHeadroom", safeHeadroom);
+                o.put("soundEngine", soundEngine);
+                o.put("adaptSound", adaptSound);
+                o.put("uhqMode", uhqMode);
+                o.put("boostDialogue", boostDialogue);
+                o.put("loudnessNorm", loudnessNorm);
+                o.put("earphoneMatch", earphoneMatch);
+                o.put("lrBalance", lrBalance);
             } catch (Throwable ignored) {}
             return o;
         }
@@ -290,6 +305,13 @@ final class ProfileStore {
         c.keepAlive = p.getInt("keepAlive", 1);
         c.liveReload = p.getInt("liveReload", 0);
         c.safeHeadroom = p.getInt("safeHeadroom", 1);
+        c.soundEngine = p.getString("soundEngine", "dolby");
+        c.adaptSound = p.getString("adaptSound", "off");
+        c.uhqMode = p.getString("uhqMode", "off");
+        c.boostDialogue = p.getBoolean("boostDialogue", false);
+        c.loudnessNorm = p.getBoolean("loudnessNorm", false);
+        c.earphoneMatch = p.getString("earphoneMatch", "standard");
+        c.lrBalance = p.getInt("lrBalance", 0);
         return c;
     }
 
@@ -321,7 +343,84 @@ final class ProfileStore {
             .putInt("keepAlive", c.keepAlive)
             .putInt("liveReload", c.liveReload)
             .putInt("safeHeadroom", c.safeHeadroom)
+            .putString("soundEngine", c.soundEngine)
+            .putString("adaptSound", c.adaptSound)
+            .putString("uhqMode", c.uhqMode)
+            .putBoolean("boostDialogue", c.boostDialogue)
+            .putBoolean("loudnessNorm", c.loudnessNorm)
+            .putString("earphoneMatch", c.earphoneMatch)
+            .putInt("lrBalance", c.lrBalance)
             .apply();
+    }
+
+    /**
+     * Builds the final 20-band GEQ curve by layering Samsung S26 Ultra (Adapt Sound,
+     * UHQ Upscaler, Boost Dialogue) and Xiaomi 18 Pro Max (HyperSound, Earphone Match)
+     * compensation curves on top of the active preset/custom EQ.
+     */
+    static int[] effectiveGeqCurve(Config c) {
+        int[] out = new int[20];
+        if (c == null || "original".equals(c.soundEngine)) return out;
+        if (c.geqCurve != null) {
+            for (int i = 0; i < 20 && i < c.geqCurve.length; i++) out[i] = c.geqCurve[i];
+        }
+        // Xiaomi HyperSound style: crisp wide natural Hi-Fi sheen, clean low-mids
+        if ("hypersound".equals(c.soundEngine)) {
+            int[] hs = {16,12,8,0,-8,-12,-8,0,8,16,20,16,12,16,24,28,32,28,20,16};
+            for (int i = 0; i < 20; i++) out[i] += hs[i];
+        }
+        // Samsung Adapt Sound hearing-age / ear profile compensation
+        if ("u30".equals(c.adaptSound)) {
+            int[] d = {0,0,0,0,0,0,0,0,0,0,0,4,8,10,12,14,16,18,16,12};
+            for (int i = 0; i < 20; i++) out[i] += d[i];
+        } else if ("30_60".equals(c.adaptSound)) {
+            int[] d = {-4,0,0,0,0,0,4,8,12,16,20,24,26,28,30,32,28,24,18,12};
+            for (int i = 0; i < 20; i++) out[i] += d[i];
+        } else if ("o60".equals(c.adaptSound)) {
+            int[] d = {-12,-8,-4,0,4,8,16,24,32,40,46,48,50,52,48,44,40,32,24,16};
+            for (int i = 0; i < 20; i++) out[i] += d[i];
+        } else if ("soft".equals(c.adaptSound)) {
+            int[] d = {12,14,14,12,8,4,0,-4,-8,-12,-16,-18,-22,-26,-28,-30,-32,-28,-24,-20};
+            for (int i = 0; i < 20; i++) out[i] += d[i];
+        } else if ("clear".equals(c.adaptSound)) {
+            int[] d = {-8,-6,-4,0,4,8,12,18,24,30,34,36,38,36,32,28,24,20,16,12};
+            for (int i = 0; i < 20; i++) out[i] += d[i];
+        }
+        // Samsung UHQ Upscaler harmonic air extension
+        if ("bit".equals(c.uhqMode)) {
+            int[] u = {0,0,0,0,0,0,0,0,0,0,0,0,4,8,12,16,20,24,22,18};
+            for (int i = 0; i < 20; i++) out[i] += u[i];
+        } else if ("bit_bw".equals(c.uhqMode)) {
+            int[] u = {0,0,0,0,0,0,0,0,0,0,0,4,10,18,24,30,36,40,38,32};
+            for (int i = 0; i < 20; i++) out[i] += u[i];
+        }
+        // Samsung Boost Dialogue (voice isolation: cuts rumble, lifts speech intelligibility)
+        if (c.boostDialogue) {
+            int[] dlg = {-48,-44,-36,-24,-16,-8,8,28,40,48,48,44,36,28,12,0,-8,-12,-16,-20};
+            for (int i = 0; i < 20; i++) out[i] += dlg[i];
+        }
+        // Xiaomi Earphone / IEM Acoustic Match
+        if ("in_ear".equals(c.earphoneMatch)) {
+            int[] em = {24,18,10,4,0,0,0,0,4,4,0,-8,-14,-16,-14,-8,0,8,12,8};
+            for (int i = 0; i < 20; i++) out[i] += em[i];
+        } else if ("over_ear".equals(c.earphoneMatch)) {
+            int[] em = {8,12,12,8,4,0,0,0,4,8,8,4,4,8,14,20,24,28,32,26};
+            for (int i = 0; i < 20; i++) out[i] += em[i];
+        } else if ("tws".equals(c.earphoneMatch)) {
+            int[] em = {16,14,8,4,0,-4,0,8,12,12,8,4,8,12,16,20,20,16,12,8};
+            for (int i = 0; i < 20; i++) out[i] += em[i];
+        }
+        for (int i = 0; i < 20; i++) {
+            out[i] = Math.max(-192, Math.min(192, out[i]));
+        }
+        return out;
+    }
+
+    static void applyMasterBalanceAsync(int bal) {
+        final int clamped = Math.max(-10, Math.min(10, bal));
+        final String fval = String.format(java.util.Locale.US, "%.2f", clamped / 10.0f);
+        DISK_EXEC.execute(() ->
+            ShellHelper.runRoot("settings put system master_balance " + fval + " >/dev/null 2>&1 || true"));
     }
 
     static JSONObject loadAppProfiles(Context ctx) {
@@ -383,7 +482,14 @@ final class ProfileStore {
             "AUTO_ENABLE_HP=" + c.autoEnableHp + "\n" +
             "KEEP_ALIVE=" + c.keepAlive + "\n" +
             "LIVE_RELOAD=" + c.liveReload + "\n" +
-            "SAFE_HEADROOM=" + c.safeHeadroom + "\n";
+            "SAFE_HEADROOM=" + c.safeHeadroom + "\n" +
+            "SOUND_ENGINE=" + c.soundEngine + "\n" +
+            "ADAPT_SOUND=" + c.adaptSound + "\n" +
+            "UHQ_MODE=" + c.uhqMode + "\n" +
+            "BOOST_DIALOGUE=" + c.boostDialogue + "\n" +
+            "LOUDNESS_NORM=" + c.loudnessNorm + "\n" +
+            "EARPHONE_MATCH=" + c.earphoneMatch + "\n" +
+            "LR_BALANCE=" + c.lrBalance + "\n";
 
         DISK_EXEC.execute(() -> {
             String cmd = "TMP=/data/local/tmp/dolby_sync.env; cat <<'EOF' > \"$TMP\"\n" +
