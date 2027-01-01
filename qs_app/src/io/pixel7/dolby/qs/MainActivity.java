@@ -49,7 +49,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 
 /**
- * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v6.0.0.
+ * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v7.0.0.
  * - Sets content view BEFORE touching WindowInsetsController.
  * - Defers AudioEffect attach (with native JNI crash guard) so UI always opens in < 100 ms.
  * - Falls back to a sleek native dark Material 3 UI if WebView ever throws on any Android 16 ROM.
@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("v6.0.0 · Developer: PikaBhau · Native Safe Mode");
+        sub.setText("v7.0.0 · Developer: PikaBhau · Native Safe Mode");
         sub.setTextColor(Color.parseColor("#AAA59F"));
         sub.setTextSize(13);
         sub.setPadding(0, dp(2), 0, dp(18));
@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
             String routeKey = ProfileStore.currentRouteKey(MainActivity.this);
             JSONObject root = new JSONObject();
             try {
-                root.put("version", "6.0.0");
+                root.put("version", "7.0.0");
                 root.put("dspBase", "Moto DAX3 3.8.5.20");
                 root.put("developer", "PikaBhau");
                 root.put("device", Build.DEVICE);

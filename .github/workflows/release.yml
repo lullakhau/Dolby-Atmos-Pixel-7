@@ -1,0 +1,123 @@
+name: Release Module
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v7.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Read version metadata
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER=$(grep '^version=' module.prop | head -n1 | cut -d= -f2-)
+          VCODE=$(grep '^versionCode=' module.prop | head -n1 | cut -d= -f2- | tr -cd '0-9')
+          ZIP_NAME="DolbyAtmos-Universal-64bit-${TAG}.zip"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VCODE}" >> "$GITHUB_OUTPUT"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Build flashable module ZIP
+        run: |
+          ZIP_NAME="${{ steps.meta.outputs.zip_name }}"
+          rm -f "$ZIP_NAME"
+          python3 - "$ZIP_NAME" <<'PY'
+          import os, sys, zipfile
+          out = sys.argv[1]
+          skip_dirs = {'.git', '.github', 'qs_app', 'releases'}
+          skip_files = {'.gitignore', 'update.json', out}
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for root, dirs, files in os.walk('.'):
+                  rel_root = os.path.relpath(root, '.')
+                  dirs[:] = sorted(d for d in dirs if not (rel_root == '.' and d in skip_dirs))
+                  for f in sorted(files):
+                      if rel_root == '.' and f in skip_files:
+                          continue
+                      if f.endswith('.idsig') or f.endswith('.log'):
+                          continue
+                      full = os.path.join(root, f)
+                      rel = os.path.relpath(full, '.')
+                      info = zipfile.ZipInfo.from_file(full, rel)
+                      info.external_attr = (os.stat(full).st_mode & 0xFFFF) << 16
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      with open(full, 'rb') as fp:
+                          zf.writestr(info, fp.read())
+          with zipfile.ZipFile(out, 'r') as zf:
+              assert zf.testzip() is None
+              names = zf.namelist()
+              assert not any('priv-app' in n for n in names), 'priv-app found'
+              assert not any(n.startswith('system/etc/') for n in names), 'system/etc found'
+              assert not any('/lib/' in n for n in names), '32-bit /lib found'
+              print(f'Verified {out}: {len(names)} files')
+          PY
+          SHA=$(sha256sum "$ZIP_NAME" | awk '{print $1}')
+          echo "sha256=${SHA}" >> "$GITHUB_ENV"
+
+      - name: Create or update GitHub Release and attach ZIP asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          ZIP_NAME="${{ steps.meta.outputs.zip_name }}"
+          NOTES=$(cat <<EOF
+          ## Dolby Atmos 64-bit Studio ${TAG} (Universal)
+
+          **Developer:** **PikaBhau**
+          **DSP Base:** Motorola Edge 30 Ultra (\`eqs\`) \`DAX3_3.8.5.20_r1\` (\`@ShadoV90\`-modified 64-bit \`libswdap.so\`)
+          **SHA-256:** \`${sha256}\`
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what changed and [README.md](https://github.com/${{ github.repository }}#readme) for compatibility and install steps.
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_NAME" --clobber
+            gh release edit "$TAG" --latest --draft=false --prerelease=false \
+              --title "Dolby Atmos 64-bit Studio ${TAG} — Universal (by PikaBhau)" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" "$ZIP_NAME" \
+              --target main --latest \
+              --title "Dolby Atmos 64-bit Studio ${TAG} — Universal (by PikaBhau)" \
+              --notes "$NOTES"
+          fi
+
+      - name: Update update.json for KernelSU Next OTA
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VCODE="${{ steps.meta.outputs.version_code }}"
+          ZIP_NAME="${{ steps.meta.outputs.zip_name }}"
+          cat > update.json <<EOF
+          {
+            "version": "${TAG}",
+            "versionCode": ${VCODE},
+            "zipUrl": "https://github.com/${{ github.repository }}/releases/download/${TAG}/${ZIP_NAME}",
+            "changelog": "https://raw.githubusercontent.com/${{ github.repository }}/main/CHANGELOG.md"
+          }
+          EOF
+          if ! git diff --quiet update.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add update.json
+            git commit -m "Update update.json for ${TAG} [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi

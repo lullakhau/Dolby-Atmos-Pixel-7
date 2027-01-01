@@ -811,6 +811,151 @@
   }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+  /* ── Material 3 Expressive Animations ── */
+  @keyframes riseIn {
+    0%   { opacity: 0; transform: translateY(18px) scale(0.975); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .topbar { animation: riseIn 0.42s var(--ease) both; }
+  #tab-home.active .hero { animation: riseIn 0.48s var(--ease) 0.05s both; }
+  #tab-home.active .section-card:nth-of-type(1) { animation: riseIn 0.52s var(--ease) 0.11s both; }
+  #tab-home.active .section-card:nth-of-type(2) { animation: riseIn 0.56s var(--ease) 0.17s both; }
+
+  /* Hero ambient aurora shimmer + breathing halo when ON */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(circle at 28% 22%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 48%),
+                radial-gradient(circle at 78% 76%, rgba(11,33,76,0.16) 0%, rgba(11,33,76,0) 52%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.45s var(--ease);
+  }
+  .hero.on::before {
+    opacity: 1;
+    animation: auroraDrift 7s ease-in-out infinite alternate;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: -60%;
+    width: 48%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hero.on.shimmer::after {
+    animation: heroSweep 0.85s var(--ease) 1;
+  }
+  @keyframes auroraDrift {
+    0%   { transform: translate(-4%, -3%) scale(1); }
+    100% { transform: translate(5%, 4%) scale(1.08); }
+  }
+  @keyframes heroSweep {
+    0%   { left: -60%; opacity: 0; }
+    20%  { opacity: 1; }
+    100% { left: 135%; opacity: 0; }
+  }
+
+  /* Tactile M3 pulse ripple on hero & profile cards */
+  .p-tile, .active-profile { position: relative; overflow: hidden; }
+  .ripple-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: scale(0);
+    background: radial-gradient(circle, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 65%, transparent 100%);
+    animation: rippleBurst 0.56s var(--ease) forwards;
+    z-index: 3;
+  }
+  @keyframes rippleBurst {
+    0%   { transform: scale(0); opacity: 0.9; }
+    100% { transform: scale(2.8); opacity: 0; }
+  }
+
+  /* Active banner checkmark & power button spring pop */
+  @keyframes popIn {
+    0%   { transform: scale(0.55) rotate(-18deg); opacity: 0.2; }
+    65%  { transform: scale(1.16) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .pop-anim { animation: popIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+  @keyframes pwrSpinPop {
+    0%   { transform: scale(0.84) rotate(0deg); }
+    55%  { transform: scale(1.14) rotate(22deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .pwr-pop { animation: pwrSpinPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* Subtle floating badge animation when Dolby is active */
+  .hero.on .dolby-badge { animation: badgeFloat 3.6s ease-in-out infinite; }
+  @keyframes badgeFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2.5px); }
+  }
+
+  /* IPC live dot pulse */
+  @keyframes livePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(11,33,76,0.34); }
+    70%  { box-shadow: 0 0 0 6px rgba(11,33,76,0); }
+    100% { box-shadow: 0 0 0 0 rgba(11,33,76,0); }
+  }
+  .hero.on .ipc-dot { animation: livePulse 2s ease-out infinite; }
+
+  /* Tile stagger & EQ bar wave-in */
+  .p-tile { animation: riseIn 0.32s var(--ease) both; }
+  .p-tile:nth-child(1) { animation-delay: 0.02s; }
+  .p-tile:nth-child(2) { animation-delay: 0.05s; }
+  .p-tile:nth-child(3) { animation-delay: 0.08s; }
+  .p-tile:nth-child(4) { animation-delay: 0.11s; }
+  .p-tile:nth-child(5) { animation-delay: 0.14s; }
+  .p-tile:nth-child(6) { animation-delay: 0.17s; }
+
+  .eq-col { animation: riseIn 0.36s var(--ease) both; }
+  .eq-col:nth-child(odd) { animation-delay: 0.04s; }
+  .eq-col:nth-child(even) { animation-delay: 0.09s; }
+
+  /* Smooth chevron rotation on More presets toggle */
+  .more-toggle svg { transition: transform 0.28s var(--ease); }
+  .more-toggle.open svg { transform: rotate(180deg); }
+
+  /* Smooth tab spring entrance */
+  .tab-panel.active { animation: tabGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes tabGlide {
+    0%   { opacity: 0; transform: translateY(12px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Nav icon subtle spring lift */
+  .nav-item:active { transform: scale(0.92); }
+  .nav-item.active svg { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+  /* Backdrop blur fade */
+  .backdrop.open { animation: bdFade 0.22s ease both; }
+  @keyframes bdFade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Toast spring bounce */
+  .toast.show {
+    transform: translate(-50%, 0) scale(1);
+    animation: toastBounce 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes toastBounce {
+    0%   { transform: translate(-50%, -115%) scale(0.9); opacity: 0; }
+    100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  }
+
+  /* Switch thumb overshoot spring */
+  .m3-switch .thumb { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s var(--ease), height 0.2s var(--ease), background 0.22s var(--ease); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
   @media (max-width: 390px) {
     .profile-grid { grid-template-columns: repeat(2, 1fr); }
     .wave-wrap { padding: 0 58px; }
@@ -1067,7 +1212,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">Developed by PikaBhau</div>
-        <div class="dev-meta">Dolby Atmos 64-bit Studio v6.0.0<br>Pixel 7 (panther/gs201) · Lunaris AOSP v3.15 (Android 16)</div>
+        <div class="dev-meta">Dolby Atmos 64-bit Studio v7.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
       </div>
     </div>
   </section>
@@ -1102,11 +1247,11 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">PikaBhau</div>
-        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v6.0.0</div>
+        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v7.0.0</div>
       </div>
     </div>
     <div style="font-size:13px;color:var(--text-sub);line-height:1.55;margin-bottom:10px">
-      Pure 64-bit Dolby Atmos DAX3 DSP module for <b style="color:var(--text)">Google Pixel 7</b> on <b style="color:var(--text)">Lunaris AOSP v3.15 (Android 16)</b> with zero <code style="color:var(--accent)">/system/priv-app</code> footprint.
+      Universal pure 64-bit Dolby Atmos DAX3 DSP module for <b style="color:var(--text)">any arm64-v8a device</b> running <b style="color:var(--text)">Android 11–16+ (HIDL audio)</b> with zero <code style="color:var(--accent)">/system/priv-app</code> footprint.
       <br><br>
       <b style="color:var(--text)">Engine:</b> <span id="aboutEngine">Live Gapless AudioEffect IPC</span><br>
       <b style="color:var(--text)">DSP Base:</b> DAX3 3.8.5.20 (Moto Edge 30 Ultra @ShadoV90 64-bit) + Live Punch FX Engine
@@ -1237,17 +1382,56 @@
     if (thumb) thumb.innerHTML = on ? CHECK_SVG : CROSS_SVG;
   }
 
-  // Build centered animated capsule equalizer bars inside hero card
-  function buildWave() {
+  // Mode-reactive animated capsule equalizer bars inside hero card
+  const WAVE_PROFILES = {
+    dynamic: { speed: 1.00, scale: 1.00, spread: 0.28 },
+    movie:   { speed: 1.32, scale: 1.08, spread: 0.22 },
+    music:   { speed: 0.82, scale: 1.06, spread: 0.26 },
+    game:    { speed: 0.68, scale: 0.96, spread: 0.34 },
+    work:    { speed: 1.50, scale: 0.66, spread: 0.44 },
+    casual:  { speed: 1.25, scale: 0.82, spread: 0.38 },
+    mood:    { speed: 1.40, scale: 0.98, spread: 0.24 },
+    bass:    { speed: 0.72, scale: 1.18, spread: 0.18 },
+    concert: { speed: 1.10, scale: 1.14, spread: 0.20 },
+    night:   { speed: 1.75, scale: 0.56, spread: 0.48 },
+    flat:    { speed: 1.90, scale: 0.46, spread: 0.62 },
+    custom:  { speed: 0.92, scale: 1.02, spread: 0.28 }
+  };
+
+  function buildWave(modeId) {
     const wrap = $('waveWrap');
+    const wp = WAVE_PROFILES[modeId || state.mode] || WAVE_PROFILES.dynamic;
     const heights = [6,7,9,13,20,28,36,48,54,48,36,28,20,13,9,7,6];
     wrap.innerHTML = heights.map((h, i) => {
       const dist = Math.abs(i - 8);
-      const minH = Math.max(6, Math.round(h * 0.28));
-      const dur = (1.15 + (dist * 0.08) + (i % 3) * 0.14).toFixed(2);
+      const maxH = Math.min(62, Math.max(8, Math.round(h * wp.scale)));
+      const minH = Math.max(5, Math.round(maxH * wp.spread));
+      const dur = ((1.05 + (dist * 0.08) + (i % 3) * 0.14) * wp.speed).toFixed(2);
       const delay = (-0.18 * i).toFixed(2);
-      return `<span class="wbar" style="--minh:${minH}px;--maxh:${h}px;--dur:${dur}s;--delay:${delay}s;height:${minH}px"></span>`;
+      return `<span class="wbar" style="--minh:${minH}px;--maxh:${maxH}px;--dur:${dur}s;--delay:${delay}s;height:${minH}px"></span>`;
     }).join('');
+  }
+
+  function spawnRipple(el, ev) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 0.65;
+    const x = ev && ev.clientX ? ev.clientX - rect.left : rect.width / 2;
+    const y = ev && ev.clientY ? ev.clientY - rect.top : rect.height / 2;
+    const r = document.createElement('span');
+    r.className = 'ripple-ring';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (x - size / 2) + 'px';
+    r.style.top = (y - size / 2) + 'px';
+    el.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  }
+
+  function triggerPulse(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
   }
 
   function buildProfileGrids() {
@@ -1260,7 +1444,7 @@
     $('extraGrid').innerHTML = PROFILES.filter(p => !p.primary).map(renderTile).join('');
     document.querySelectorAll('.p-tile').forEach(btn => {
       btn.classList.toggle('selected', btn.dataset.mode === state.mode && state.enabled === 1);
-      btn.onclick = () => selectMode(btn.dataset.mode);
+      btn.onclick = (e) => { spawnRipple(btn, e); selectMode(btn.dataset.mode); };
     });
   }
 
@@ -1332,7 +1516,7 @@
     buildEqBars();
 
     // Settings tab
-    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v6.0.0)' : 'Install Dolby Atmos QS App');
+    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v7.0.0)' : 'Install Dolby Atmos QS App');
     $('rearmBtn').style.display = state.status.safeMode ? 'flex' : 'none';
     renderStats();
   }
@@ -1342,7 +1526,7 @@
     const items = [
       ['Developer', 'PikaBhau', 'ok'],
       ['Audio Engine', state.engineLabel || (state.bridgeActive ? 'Gapless IPC' : (s.dmsPid ? 'DMS Active' : 'Standby')), state.bridgeActive || s.dmsPid ? 'ok' : 'warn'],
-      ['Device', `${s.model || 'Pixel 7'} (${s.device || 'panther'})`, ''],
+      ['Device', `${s.model || 'Android Device'} (${s.device || 'arm64'})`, ''],
       ['Android', `${s.android || '16'} (SDK ${s.sdk || '36'})`, ''],
       ['Effects XML', s.effectsMounted ? 'Mounted' : (IS_NATIVE ? 'Live App' : 'Check Mount'), s.effectsMounted ? 'ok' : 'warn'],
       ['VINTF HAL', s.vintfActive ? 'Active' : (s.dmsPid ? 'Running' : 'Pending'), s.vintfActive ? 'ok' : 'warn'],
@@ -1401,6 +1585,7 @@
     if (c.deviceMemory !== undefined) state.deviceMemory = (+c.deviceMemory || c.deviceMemory === true) ? 1 : 0;
     if (c.liveReload !== undefined) state.liveReload = (+c.liveReload || c.liveReload === true) ? 1 : 0;
     if (j.appProfiles && typeof j.appProfiles === 'object') state.appProfiles = j.appProfiles;
+    buildWave(state.mode);
   }
 
   async function togglePower() {
@@ -1444,7 +1629,11 @@
       state.calibBoost = p.calib;
       state.ieqPreset = p.ieq;
     }
+    buildWave(modeId);
     renderUI(); // Instant zero-lag UI update
+    triggerPulse($('heroCard'), 'shimmer');
+    triggerPulse($('apCheck'), 'pop-anim');
+    triggerPulse($('apIcon'), 'pop-anim');
     const label = (PROFILES.find(x => x.id === modeId) || { name: modeId }).name;
     if (IS_NATIVE) {
       const res = JSON.parse(window.DolbyNative.setMode(modeId));
@@ -1592,11 +1781,12 @@
 
   // Wire events
   buildWave();
-  $('heroCard').onclick = () => togglePower();
-  $('pwrBtn').onclick = () => togglePower();
+  $('heroCard').onclick = (e) => { spawnRipple($('heroCard'), e); triggerPulse($('heroCard'), 'shimmer'); triggerPulse($('pwrBtn'), 'pwr-pop'); togglePower(); };
+  $('pwrBtn').onclick = () => { triggerPulse($('pwrBtn'), 'pwr-pop'); triggerPulse($('heroCard'), 'shimmer'); togglePower(); };
   $('infoBtn').onclick = () => openModal('infoModal');
   $('moreToggle').onclick = () => {
     const open = $('extraGrid').classList.toggle('open');
+    $('moreToggle').classList.toggle('open', open);
     $('moreToggleTxt').textContent = open ? 'Hide extra presets' : 'More studio presets';
   };
   $('autoSwitchToggle').onclick = () => savePref('autoSwitch', state.autoSwitch ? 0 : 1);
@@ -1653,7 +1843,7 @@
       const r = await ksuExec(`sh "${CTL}" diag`);
       out.textContent = r.stdout || r.stderr || 'No output';
     } else {
-      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v6.0.0';
+      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v7.0.0';
     }
   };
   $('resetBtn').onclick = async () => {

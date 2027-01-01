@@ -1,4 +1,4 @@
-# Pixel 7 (gs201) + Android 16 (Lunaris AOSP v3.15) + KernelSU Next SELinux rules
+# Universal 64-bit (arm64-v8a) Android 11-16+ + KernelSU Next / Magisk SELinux rules
 # Moto Edge 30 Ultra DAX3_3.8.5.20_r1 pure 64-bit DSP — zero priv-app / daxservice_app rules!
 
 # Allow KernelSU Next (su/ksu) & Magisk domains to host vendor.dolby.hardware.dms@2.0-service

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v6.0.0 (Pixel 7 / A16) - Backend Controller
+# Dolby Atmos 64-bit Studio v7.0.0 (Universal arm64) - Backend Controller
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90 libswdap.so)
 # Developer: PikaBhau
 # Pure POSIX sh + awk (zero external deps on Android)
@@ -280,7 +280,7 @@ cmd_status() {
   dev_mem="$(cat "$DEV_MEM_FILE" 2>/dev/null)"
   [ -z "$dev_mem" ] && dev_mem="{}"
 
-  printf '{"version":"6.0.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
+  printf '{"version":"7.0.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
     "$(json_escape "$dev")" "$(json_escape "$model")" "$(json_escape "$rel")" "$(json_escape "$sdk")" \
     "$(json_escape "$abi")" "$(json_escape "$sel")" "$(json_escape "$meta")" "$(json_escape "$dms_pid")" \
     "$(json_escape "$sysui_pid")" "$(json_escape "$af_pid")" "$effects_ok" "$lshal_ok" "$af_ok" \
@@ -528,7 +528,7 @@ update_module_prop() {
   else
     status_txt="[BYPASS] OFF · Transparent Audio · DMS PID ${pid:-starting}"
   fi
-  sed -i "s|^description=.*|description=Zero-priv-app 64-bit Dolby Atmos DAX3 Studio by PikaBhau (Pixel 7 / A16). Status: ${status_txt}|" "$MODPATH/module.prop" 2>/dev/null || true
+  sed -i "s|^description=.*|description=Zero-priv-app 64-bit Dolby Atmos DAX3 Studio by PikaBhau (Universal arm64). Status: ${status_txt}|" "$MODPATH/module.prop" 2>/dev/null || true
 }
 
 # GAPLESS live switch via AudioEffect Binder IPC (ZERO audio pause, ZERO audioserver kill!)
@@ -826,7 +826,7 @@ cmd_reset() {
 
 cmd_rearm() {
   rm -f "$MODPATH/disable" "$MODPATH/skip_mount" "$BACKUP_DIR/.boot_attempts"
-  sed -i 's|^description=.*|description=Zero-priv-app 64-bit Dolby Atmos DAX3 Studio by PikaBhau (Pixel 7 / A16). Status: [OK] Re-armed — reboot to activate|' "$MODPATH/module.prop" 2>/dev/null || true
+  sed -i 's|^description=.*|description=Zero-priv-app 64-bit Dolby Atmos DAX3 Studio by PikaBhau (Universal arm64). Status: [OK] Re-armed — reboot to activate|' "$MODPATH/module.prop" 2>/dev/null || true
   echo '{"ok":true,"message":"Safe Mode cleared & Anti-Bootloop Guard re-armed. Reboot to apply."}'
 }
 
@@ -871,14 +871,14 @@ cmd_install_qs() {
   fi
   if echo "$out" | grep -q "Success"; then
     appops set "$QS_PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true
-    echo '{"ok":true,"message":"Installed Dolby Atmos QS v6.0.0! Grant root once if prompted."}'
+    echo '{"ok":true,"message":"Installed Dolby Atmos QS v7.0.0! Grant root once if prompted."}'
   else
     printf '{"ok":false,"error":"%s"}\n' "$(json_escape "$out")"
   fi
 }
 
 cmd_diag() {
-  echo "=== Pixel 7 Dolby Atmos Studio v6.0.0 Diagnostics ==="
+  echo "=== Dolby Atmos 64-bit Studio v7.0.0 (Universal) Diagnostics ==="
   echo "DSP Base : Moto Edge 30 Ultra DAX3_3.8.5.20_r1 (@ShadoV90)"
   echo "Dev      : PikaBhau"
   echo "Device   : $(getprop ro.product.model) ($(getprop ro.product.device))"

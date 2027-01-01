@@ -1,4 +1,4 @@
-# Pixel 7 (panther/gs201) - Lunaris AOSP v3.15 (Android 16) pure 64-bit Dolby DAX3 3.8.5.20
+# Universal 64-bit (arm64-v8a) Android 11-16+ pure 64-bit Dolby DAX3 3.8.5.20
 # Zero ro.control_privapp_permissions override (no priv-app APKs installed!)
 # Zero brand/model spoofing. Preserves native Pixel Spatial Audio.
 
