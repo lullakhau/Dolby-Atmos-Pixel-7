@@ -49,7 +49,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 
 /**
- * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v8.0.0.
+ * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v9.0.0.
  * - Sets content view BEFORE touching WindowInsetsController.
  * - Defers AudioEffect attach (with native JNI crash guard) so UI always opens in < 100 ms.
  * - Falls back to a sleek native dark Material 3 UI if WebView ever throws on any Android 16 ROM.
@@ -238,7 +238,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("v8.0.0 · Developer: PikaBhau · Native Safe Mode");
+        sub.setText("v9.0.0 · Developer: PikaBhau · Native Safe Mode");
         sub.setTextColor(Color.parseColor("#AAA59F"));
         sub.setTextSize(13);
         sub.setPadding(0, dp(2), 0, dp(18));
@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
             String routeKey = ProfileStore.currentRouteKey(MainActivity.this);
             JSONObject root = new JSONObject();
             try {
-                root.put("version", "8.0.0");
+                root.put("version", "9.0.0");
                 root.put("dspBase", "Moto DAX3 3.8.5.20");
                 root.put("developer", "PikaBhau");
                 root.put("device", Build.DEVICE);
@@ -375,6 +375,9 @@ public class MainActivity extends Activity {
                 root.put("vintfActive", DolbyEffectBridge.isDaxActive());
                 root.put("bridgeActive", DolbyEffectBridge.isActive());
                 root.put("engineLabel", DolbyEffectBridge.engineLabel());
+                root.put("relockCount", DolbyEffectBridge.getRelockCount());
+                android.os.PowerManager pmgr = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                root.put("batteryExempt", pmgr != null && pmgr.isIgnoringBatteryOptimizations(getPackageName()));
                 root.put("qsInstalled", true);
                 root.put("route", ProfileStore.routeDisplayName(routeKey));
                 root.put("config", cfg.toJson());
@@ -394,6 +397,7 @@ public class MainActivity extends Activity {
             }
             boolean ok = DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             DolbyTileService.requestRefresh(MainActivity.this);
+            DolbyMonitorService.syncServiceState(MainActivity.this);
             ProfileStore.syncToModuleAsync(cfg);
 
             JSONObject out = new JSONObject();
@@ -418,6 +422,7 @@ public class MainActivity extends Activity {
             }
             boolean ok = DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             DolbyTileService.requestRefresh(MainActivity.this);
+            DolbyMonitorService.syncServiceState(MainActivity.this);
             ProfileStore.syncToModuleAsync(cfg);
 
             JSONObject out = new JSONObject();
@@ -449,7 +454,12 @@ public class MainActivity extends Activity {
                 cfg.dialogAmt = j.optInt("dialogAmt", cfg.dialogAmt);
                 cfg.volLevEnable = j.optBoolean("volLevEnable", cfg.volLevEnable);
                 cfg.calibBoost = j.optInt("calibBoost", cfg.calibBoost);
+                cfg.bassCutoff = j.optInt("bassCutoff", cfg.bassCutoff);
+                cfg.spatialMode = j.optString("spatialMode", cfg.spatialMode);
+                cfg.reverbSupp = j.optBoolean("reverbSupp", cfg.reverbSupp);
+                cfg.volLevAmt = j.optInt("volLevAmt", cfg.volLevAmt);
                 cfg.ieqPreset = j.optInt("ieqPreset", cfg.ieqPreset);
+                cfg.ieqAmt = j.optInt("ieqAmt", cfg.ieqAmt);
                 if (j.has("geqCurve")) {
                     cfg.geqCurve = ProfileStore.parseIntArray(j.optString("geqCurve"));
                 }
@@ -457,6 +467,7 @@ public class MainActivity extends Activity {
             ProfileStore.save(MainActivity.this, cfg);
             boolean ok = DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             DolbyTileService.requestRefresh(MainActivity.this);
+            DolbyMonitorService.syncServiceState(MainActivity.this);
             ProfileStore.syncToModuleAsync(cfg);
 
             JSONObject out = new JSONObject();
@@ -489,6 +500,10 @@ public class MainActivity extends Activity {
             } else if ("safeHeadroom".equals(key)) {
                 cfg.safeHeadroom = iv;
                 DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
+            } else if ("keepAlive".equals(key)) {
+                cfg.keepAlive = iv;
+            } else if ("autoEnableHp".equals(key)) {
+                cfg.autoEnableHp = iv;
             }
             ProfileStore.save(MainActivity.this, cfg);
             ProfileStore.syncToModuleAsync(cfg);
@@ -554,6 +569,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void requestIgnoreBattery() {
+            runOnUiThread(() -> {
+                try {
+                    android.os.PowerManager pmgr = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                    if (pmgr != null && pmgr.isIgnoringBatteryOptimizations(getPackageName())) {
+                        Toast.makeText(MainActivity.this, "Already exempted from battery optimization!", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    i.setData(android.net.Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Throwable t) {
+                    Toast.makeText(MainActivity.this, "Open App Info > Battery > Unrestricted", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void requestAddTile() {
             triggerAddTile();
         }
@@ -575,6 +608,7 @@ public class MainActivity extends Activity {
                 sb.append(" (").append(DolbyEffectBridge.getLastError()).append(")");
             }
             sb.append("\nPunch FX   : ").append(DolbyEffectBridge.isPunchActive() ? "ACTIVE (Zero-Gap)" : "OFF");
+            sb.append("\nKeep-Alive : ").append(ProfileStore.load(MainActivity.this).keepAlive == 1 ? "ON" : "OFF").append(" (Re-locked ").append(DolbyEffectBridge.getRelockCount()).append("x)");
             sb.append("\nRegistered : ").append(DolbyEffectBridge.isEffectRegistered() ? "YES (dap_mod)" : "NO");
             sb.append("\nRoute      : ").append(ProfileStore.routeDisplayName(ProfileStore.currentRouteKey(MainActivity.this)));
             sb.append("\n\n");
@@ -591,6 +625,7 @@ public class MainActivity extends Activity {
             ProfileStore.save(MainActivity.this, cfg);
             DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             DolbyTileService.requestRefresh(MainActivity.this);
+            DolbyMonitorService.syncServiceState(MainActivity.this);
             ProfileStore.syncToModuleAsync(cfg);
         }
     }

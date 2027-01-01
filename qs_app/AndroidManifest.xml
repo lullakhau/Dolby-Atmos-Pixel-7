@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.pixel7.dolby.qs"
-    android:versionCode="800"
-    android:versionName="8.0.0">
+    android:versionCode="900"
+    android:versionName="9.0.0">
 
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
 
     <!-- Normal permission to control global AudioEffect session 0 -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Keep Dolby alive after reboot & package update (normal, non-directBootAware) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Prompt user to exempt Dolby from Battery Optimization so effects never drop -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Optional usage stats for Per-App Auto-Switch (granted via appops by root/service.sh) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <!-- List installed apps for Manage App Profiles UI -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-    <!-- Foreground service only when Auto-switch or Per-device audio memory is enabled -->
+    <!-- Foreground service keeps global session-0 AudioEffects alive -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -67,6 +71,9 @@
                 <action android:name="io.pixel7.dolby.qs.ACTION_APPLY" />
                 <action android:name="io.pixel7.dolby.qs.ACTION_TOGGLE" />
                 <action android:name="io.pixel7.dolby.qs.ACTION_SET_MODE" />
+                <action android:name="io.pixel7.dolby.qs.ACTION_NEXT_MODE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

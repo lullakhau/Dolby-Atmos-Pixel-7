@@ -14,19 +14,12 @@ import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Dual-Engine Zero-Gap DSP Controller for Dolby Atmos 64-bit Studio v6.0.0.
+ * Dual-Engine Zero-Gap DSP Controller with Always-On Control/Enable Listeners & Auto Re-Lock.
  * DSP Base: Motorola Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90 libswdap.so)
  * Developer: PikaBhau
- *
- * Layer 1 (Primary): Real DAX3 AudioEffect Binder IPC (libswdap.so DlbCrossfadeProcess).
- *                    Protected by a synchronous crash-guard flag so a native JNI abort
- *                    can NEVER prevent the app from opening.
- * Layer 2 (Punch):   100% public Android AudioFX session-0 engine (LoudnessEnhancer +
- *                    BassBoost + Virtualizer + Equalizer) — guarantees unmistakable
- *                    day-and-night ON/OFF contrast and < 5 ms gapless mode switching
- *                    with ZERO audioserver restarts on every Android 16 ROM.
  */
 final class DolbyEffectBridge {
     private static final String TAG = "DolbyEffectBridge";
@@ -54,6 +47,9 @@ final class DolbyEffectBridge {
     private static volatile boolean daxActive = false;
     private static volatile boolean punchActive = false;
     private static volatile String lastError = "";
+    private static volatile Context appCtx = null;
+    private static volatile boolean reapplying = false;
+    private static final AtomicInteger relockCount = new AtomicInteger(0);
 
     private static AudioEffect daxEffect = null;
     private static Method setParamMethod = null;
@@ -64,11 +60,35 @@ final class DolbyEffectBridge {
     private static Virtualizer virtualizer = null;
     private static Equalizer equalizer = null;
 
+    private static final AudioEffect.OnControlStatusChangeListener CONTROL_LISTENER =
+        (effect, hasControl) -> {
+            if (!hasControl && !reapplying && appCtx != null) {
+                ProfileStore.Config cfg = ProfileStore.load(appCtx);
+                if (cfg.enabled == 1 && cfg.keepAlive == 1) {
+                    relockCount.incrementAndGet();
+                    reapplying = true;
+                    try { applyConfig(appCtx, cfg); } finally { reapplying = false; }
+                }
+            }
+        };
+
+    private static final AudioEffect.OnEnableStatusChangeListener ENABLE_LISTENER =
+        (effect, enabled) -> {
+            if (!enabled && !reapplying && appCtx != null) {
+                ProfileStore.Config cfg = ProfileStore.load(appCtx);
+                if (cfg.enabled == 1 && cfg.keepAlive == 1) {
+                    relockCount.incrementAndGet();
+                    reapplying = true;
+                    try { applyConfig(appCtx, cfg); } finally { reapplying = false; }
+                }
+            }
+        };
+
     static void initCrashGuard(Context ctx) {
         if (ctx == null) return;
+        appCtx = ctx.getApplicationContext();
         SharedPreferences p = ProfileStore.prefs(ctx);
         if (p.getBoolean("dax_probing", false)) {
-            // Previous native AudioEffect probe aborted the process! Stay safe automatically.
             daxDisabledByGuard = true;
             lastError = "DAX3 native attach skipped after prior crash (using Live Punch Engine)";
             p.edit().putBoolean("dax_probing", false).putBoolean("dax_blocked", true).commit();
@@ -80,8 +100,19 @@ final class DolbyEffectBridge {
     static void resetCrashGuard(Context ctx) {
         daxDisabledByGuard = false;
         if (ctx != null) {
+            appCtx = ctx.getApplicationContext();
             ProfileStore.prefs(ctx).edit().putBoolean("dax_probing", false).putBoolean("dax_blocked", false).apply();
         }
+    }
+
+    static int getRelockCount() {
+        return relockCount.get();
+    }
+
+    private static void attachListeners(AudioEffect fx) {
+        if (fx == null) return;
+        try { fx.setControlStatusListener(CONTROL_LISTENER); } catch (Throwable ignored) {}
+        try { fx.setEnableStatusListener(ENABLE_LISTENER); } catch (Throwable ignored) {}
     }
 
     private static synchronized void openHiddenApis() {
@@ -102,6 +133,7 @@ final class DolbyEffectBridge {
     }
 
     static synchronized boolean ensureDaxAttached(Context ctx) {
+        if (ctx != null) appCtx = ctx.getApplicationContext();
         if (daxDisabledByGuard) return false;
         if (daxEffect != null && setParamMethod != null) {
             try {
@@ -128,6 +160,7 @@ final class DolbyEffectBridge {
             daxEffect = ctor.newInstance(EFFECT_TYPE_NULL, EFFECT_TYPE_DAP, 0, 0);
             setParamMethod = AudioEffect.class.getDeclaredMethod("setParameter", int.class, byte[].class);
             setParamMethod.setAccessible(true);
+            attachListeners(daxEffect);
             daxActive = true;
             lastError = "";
             if (p != null) p.edit().putBoolean("dax_probing", false).apply();
@@ -143,39 +176,93 @@ final class DolbyEffectBridge {
 
     private static synchronized void ensurePunchAttached() {
         try {
+            if (loudness != null && !loudness.hasControl()) {
+                try { loudness.release(); } catch (Throwable ignored) {}
+                loudness = null;
+            }
             if (loudness == null) {
                 loudness = new LoudnessEnhancer(0);
+                attachListeners(loudness);
             }
         } catch (Throwable ignored) { loudness = null; }
         try {
+            if (bassBoost != null && !bassBoost.hasControl()) {
+                try { bassBoost.release(); } catch (Throwable ignored) {}
+                bassBoost = null;
+            }
             if (bassBoost == null) {
-                bassBoost = new BassBoost(100, 0);
+                bassBoost = new BassBoost(200, 0);
+                attachListeners(bassBoost);
             }
         } catch (Throwable ignored) { bassBoost = null; }
         try {
+            if (virtualizer != null && !virtualizer.hasControl()) {
+                try { virtualizer.release(); } catch (Throwable ignored) {}
+                virtualizer = null;
+            }
             if (virtualizer == null) {
-                virtualizer = new Virtualizer(100, 0);
+                virtualizer = new Virtualizer(200, 0);
+                attachListeners(virtualizer);
             }
         } catch (Throwable ignored) { virtualizer = null; }
         try {
+            if (equalizer != null && !equalizer.hasControl()) {
+                try { equalizer.release(); } catch (Throwable ignored) {}
+                equalizer = null;
+            }
             if (equalizer == null) {
-                equalizer = new Equalizer(100, 0);
+                equalizer = new Equalizer(200, 0);
+                attachListeners(equalizer);
             }
         } catch (Throwable ignored) { equalizer = null; }
         punchActive = (loudness != null || bassBoost != null || virtualizer != null || equalizer != null);
     }
 
-    static boolean isActive() {
-        return daxActive || punchActive;
+    /**
+     * Lightweight heartbeat called by DolbyMonitorService & AudioPlaybackCallback.
+     * Detects if Android / AudioFlinger dropped control or disabled any effect while ON,
+     * and silently re-locks it in < 3 ms with zero audio gap.
+     */
+    static synchronized void ensureEnforced(Context ctx) {
+        if (ctx != null) appCtx = ctx.getApplicationContext();
+        ProfileStore.Config cfg = ctx != null ? ProfileStore.load(ctx) : null;
+        if (cfg == null || cfg.enabled != 1) return;
+
+        boolean dropped = false;
+        try {
+            if (!daxDisabledByGuard && isEffectRegistered()) {
+                if (daxEffect == null || !daxEffect.hasControl() || !daxEffect.getEnabled()) dropped = true;
+            }
+        } catch (Throwable t) { dropped = true; }
+        try {
+            if (loudness == null || !loudness.hasControl()) dropped = true;
+            else if (!"flat".equals(cfg.mode) && cfg.calibBoost > 0 && !loudness.getEnabled()) dropped = true;
+        } catch (Throwable t) { dropped = true; }
+        try {
+            if (equalizer == null || !equalizer.hasControl()) dropped = true;
+            else if (!"flat".equals(cfg.mode) && !equalizer.getEnabled()) dropped = true;
+        } catch (Throwable t) { dropped = true; }
+        try {
+            if (cfg.bassEnable && cfg.bassBoost > 0) {
+                if (bassBoost == null || !bassBoost.hasControl() || !bassBoost.getEnabled()) dropped = true;
+            }
+        } catch (Throwable t) { dropped = true; }
+        try {
+            if (cfg.virtEnable && cfg.stereoWiden > 0) {
+                if (virtualizer == null || !virtualizer.hasControl() || !virtualizer.getEnabled()) dropped = true;
+            }
+        } catch (Throwable t) { dropped = true; }
+
+        if (dropped) {
+            relockCount.incrementAndGet();
+            applyConfig(ctx, cfg);
+        }
     }
 
-    static boolean isDaxActive() {
-        return daxActive && daxEffect != null;
-    }
-
-    static boolean isPunchActive() {
-        return punchActive;
-    }
+    static boolean isActive() { return daxActive || punchActive; }
+    static boolean isDaxActive() { return daxActive && daxEffect != null; }
+    static boolean isPunchActive() { return punchActive; }
+    static String getLastError() { return lastError == null ? "" : lastError; }
 
     static String engineLabel() {
         if (daxActive && punchActive) return "DAX3 + Punch";
@@ -184,18 +271,12 @@ final class DolbyEffectBridge {
         return "Standby";
     }
 
-    static String getLastError() {
-        return lastError == null ? "" : lastError;
-    }
-
     static boolean isEffectRegistered() {
         try {
             AudioEffect.Descriptor[] list = AudioEffect.queryEffects();
             if (list == null) return false;
             for (AudioEffect.Descriptor d : list) {
-                if (EFFECT_TYPE_DAP.equals(d.uuid) || EFFECT_TYPE_DAP.equals(d.type)) {
-                    return true;
-                }
+                if (EFFECT_TYPE_DAP.equals(d.uuid) || EFFECT_TYPE_DAP.equals(d.type)) return true;
             }
         } catch (Throwable ignored) {}
         return false;
@@ -234,42 +315,41 @@ final class DolbyEffectBridge {
         return sendRaw(buf.array());
     }
 
-    // Apply unmistakable, gapless (< 1 ms) public AudioFX punch tuned to each Dolby mode
     private static void applyPunchLayer(ProfileStore.Config cfg) {
         ensurePunchAttached();
         boolean on = cfg.enabled == 1;
         String mode = ProfileStore.normMode(cfg.mode);
 
-        // Loudness target gain (mB): gives instant Xiaomi-Pad-7-style presence lift when ON vs 0 when OFF
-        int gainMb = 0;
-        int bassStr = 0;
-        int virtStr = 0;
+        int gainMb = 0, bassStr = 0, virtStr = 0;
         if (on && !"flat".equals(mode)) {
             gainMb = Math.max(0, Math.min(800, Math.round(cfg.calibBoost * 8.5f)));
+            if (cfg.volLevEnable && cfg.volLevAmt > 0) {
+                gainMb += (cfg.volLevAmt - 4) * 28;
+            }
             if ("night".equals(mode)) gainMb = 380;
             else if ("work".equals(mode)) gainMb = 320;
-            else if ("movie".equals(mode)) gainMb = 560;
-            else if ("bass".equals(mode)) gainMb = 540;
-            else if ("game".equals(mode)) gainMb = 500;
-            else if ("music".equals(mode)) gainMb = 440;
-            else if ("concert".equals(mode)) gainMb = 480;
-            else if ("mood".equals(mode)) gainMb = 460;
-            else if (gainMb < 250) gainMb = 380;
+            else if ("movie".equals(mode)) gainMb = Math.max(gainMb, 540);
+            else if ("bass".equals(mode)) gainMb = Math.max(gainMb, 520);
+            else if ("game".equals(mode)) gainMb = Math.max(gainMb, 480);
+            else if ("music".equals(mode)) gainMb = Math.max(gainMb, 440);
+            else if ("concert".equals(mode)) gainMb = Math.max(gainMb, 480);
+            else if ("mood".equals(mode)) gainMb = Math.max(gainMb, 460);
+            gainMb = Math.max(120, Math.min(760, gainMb));
             if (cfg.safeHeadroom == 1 && gainMb > 420) gainMb = 420;
 
             if (cfg.bassEnable) {
                 bassStr = Math.max(0, Math.min(1000, Math.round(cfg.bassBoost * 2.55f)));
                 if ("bass".equals(mode)) bassStr = 960;
-                else if ("movie".equals(mode)) bassStr = 720;
-                else if ("music".equals(mode)) bassStr = 620;
-                else if ("mood".equals(mode)) bassStr = 660;
+                else if ("movie".equals(mode)) bassStr = Math.max(bassStr, 720);
+                else if ("music".equals(mode)) bassStr = Math.max(bassStr, 620);
+                else if ("mood".equals(mode)) bassStr = Math.max(bassStr, 660);
             }
             if (cfg.virtEnable) {
                 virtStr = Math.max(0, Math.min(1000, Math.round(cfg.stereoWiden * 6.0f)));
-                if ("concert".equals(mode)) virtStr = 960;
-                else if ("game".equals(mode)) virtStr = 940;
-                else if ("movie".equals(mode)) virtStr = 860;
-                else if ("mood".equals(mode)) virtStr = 880;
+                if ("360".equals(cfg.spatialMode) || "concert".equals(mode)) virtStr = 960;
+                else if ("theater".equals(cfg.spatialMode)) virtStr = Math.max(virtStr, 880);
+                else if ("wide".equals(cfg.spatialMode)) virtStr = Math.max(virtStr, 740);
+                else if ("game".equals(mode)) virtStr = Math.max(virtStr, 920);
             }
         }
 
@@ -279,21 +359,18 @@ final class DolbyEffectBridge {
                 loudness.setEnabled(on && gainMb > 0);
             }
         } catch (Throwable ignored) {}
-
         try {
             if (bassBoost != null) {
                 if (bassBoost.getStrengthSupported()) bassBoost.setStrength((short) bassStr);
                 bassBoost.setEnabled(on && bassStr > 0);
             }
         } catch (Throwable ignored) {}
-
         try {
             if (virtualizer != null) {
                 if (virtualizer.getStrengthSupported()) virtualizer.setStrength((short) virtStr);
                 virtualizer.setEnabled(on && virtStr > 0);
             }
         } catch (Throwable ignored) {}
-
         try {
             if (equalizer != null) {
                 if (on && cfg.geqCurve != null && cfg.geqCurve.length == 20) {
@@ -303,10 +380,8 @@ final class DolbyEffectBridge {
                     short maxMb = range != null && range.length > 1 ? range[1] : 1500;
                     for (short b = 0; b < bands; b++) {
                         int idx = Math.min(19, Math.round((b / Math.max(1f, (float) (bands - 1))) * 19f));
-                        // 1/16 dB -> millibels (1 dB = 100 mB)
                         int mb = Math.round((cfg.geqCurve[idx] / 16f) * 100f);
-                        short clamped = (short) Math.max(minMb, Math.min(maxMb, mb));
-                        equalizer.setBandLevel(b, clamped);
+                        equalizer.setBandLevel(b, (short) Math.max(minMb, Math.min(maxMb, mb)));
                     }
                     equalizer.setEnabled(!"flat".equals(mode));
                 } else {
@@ -317,47 +392,47 @@ final class DolbyEffectBridge {
     }
 
     static synchronized boolean applyConfig(Context ctx, ProfileStore.Config cfg) {
+        if (ctx != null) appCtx = ctx.getApplicationContext();
         boolean on = cfg.enabled == 1;
         boolean okDax = false;
-
-        // Layer 1: Real Moto DAX3 3.8.5.20 libswdap.so Binder IPC
-        if (ensureDaxAttached(ctx)) {
-            try {
-                int profile = ProfileStore.profileIdForMode(cfg.mode);
-                if (on) {
-                    setIntParam(EFFECT_PARAM_PROFILE, profile);
-                    setDapParam(profile, PARAM_BASS_ENHANCER_ENABLE, cfg.bassEnable ? 1 : 0);
-                    setDapParam(profile, PARAM_HEADPHONE_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
-                    setDapParam(profile, PARAM_SPEAKER_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
-                    setDapParam(profile, PARAM_VOLUME_LEVELER_ENABLE, cfg.volLevEnable ? 1 : 0);
-                    setDapParam(profile, PARAM_DIALOGUE_ENHANCER_ENABLE, cfg.dialogEnable ? 1 : 0);
-                    setDapParam(profile, PARAM_DIALOGUE_ENHANCER_AMOUNT, cfg.dialogAmt);
-                    setDapParam(profile, PARAM_STEREO_WIDENING_AMOUNT, cfg.stereoWiden);
-                    setDapParam(profile, PARAM_IEQ_PRESET, cfg.ieqPreset);
-                    if (cfg.geqCurve != null && cfg.geqCurve.length == 20) {
-                        setDapParam(profile, PARAM_GEQ_BAND_GAINS, cfg.geqCurve);
+        reapplying = true;
+        try {
+            if (ensureDaxAttached(ctx)) {
+                try {
+                    int profile = ProfileStore.profileIdForMode(cfg.mode);
+                    if (on) {
+                        setIntParam(EFFECT_PARAM_PROFILE, profile);
+                        setDapParam(profile, PARAM_BASS_ENHANCER_ENABLE, cfg.bassEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_HEADPHONE_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_SPEAKER_VIRTUALIZER, cfg.virtEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_VOLUME_LEVELER_ENABLE, cfg.volLevEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_ENABLE, cfg.dialogEnable ? 1 : 0);
+                        setDapParam(profile, PARAM_DIALOGUE_ENHANCER_AMOUNT, cfg.dialogAmt);
+                        setDapParam(profile, PARAM_STEREO_WIDENING_AMOUNT, cfg.stereoWiden);
+                        setDapParam(profile, PARAM_IEQ_PRESET, cfg.ieqPreset);
+                        if (cfg.geqCurve != null && cfg.geqCurve.length == 20) {
+                            setDapParam(profile, PARAM_GEQ_BAND_GAINS, cfg.geqCurve);
+                        }
+                        setIntParam(EFFECT_PARAM_ENABLE, 1);
+                        daxEffect.setEnabled(true);
+                    } else {
+                        setIntParam(EFFECT_PARAM_ENABLE, 0);
+                        daxEffect.setEnabled(false);
                     }
-                    setIntParam(EFFECT_PARAM_ENABLE, 1);
-                    daxEffect.setEnabled(true);
-                } else {
-                    setIntParam(EFFECT_PARAM_ENABLE, 0);
-                    daxEffect.setEnabled(false);
+                    okDax = true;
+                } catch (Throwable t) {
+                    lastError = "applyDax: " + t.getMessage();
+                    daxActive = false;
                 }
-                okDax = true;
-            } catch (Throwable t) {
-                lastError = "applyDax: " + t.getMessage();
-                daxActive = false;
             }
+            applyPunchLayer(cfg);
+        } finally {
+            reapplying = false;
         }
-
-        // Layer 2: Instant public AudioFX Punch Layer (unmistakable day-and-night contrast, zero gap!)
-        applyPunchLayer(cfg);
-
         return okDax || punchActive;
     }
 
-    // Backwards-compatible overload
     static synchronized boolean applyConfig(ProfileStore.Config cfg) {
-        return applyConfig(null, cfg);
+        return applyConfig(appCtx, cfg);
     }
 }

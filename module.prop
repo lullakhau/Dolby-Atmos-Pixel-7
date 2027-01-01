@@ -1,7 +1,7 @@
 id=DolbyAtmosPixel7
 name=Dolby Atmos 64-bit Studio (Universal)
-version=v8.0.0
-versionCode=800
+version=v9.0.0
+versionCode=900
 author=PikaBhau | DSP: Moto Edge 30 Ultra DAX3_3.8.5.20 (@ShadoV90)
-description=Universal pure 64-bit Dolby Atmos DAX3 3.8.5.20 Studio by PikaBhau for any arm64-v8a HIDL device (Android 11–16+). Zero priv-app, Dual-Engine Zero-Gap DSP, Material 3 Expressive animated UI, Per-App Profiles, Per-Device Memory, A/B Compare, Custom Presets, Test Tones, Safe Headroom, App Shortcuts, Sleep Timer & OTA Updates. Status: [PENDING REBOOT]
+description=Universal pure 64-bit Dolby Atmos DAX3 3.8.5.20 Studio by PikaBhau for any arm64-v8a HIDL device (Android 11–16+). Zero priv-app, Dual-Engine Zero-Gap DSP, Material 3 Expressive animated UI, Per-App Profiles, Per-Device Memory, A/B Compare, Custom Presets, Test Tones, Safe Headroom, Always-On Keep-Alive, Spatial Modes, Bass Cutoff, Auto-Enable HP/BT & OTA Updates. Status: [PENDING REBOOT]
 updateJson=https://raw.githubusercontent.com/lullakhau/Dolby-Atmos-Pixel-7/main/update.json

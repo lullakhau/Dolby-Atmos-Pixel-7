@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v8.0.0 (Universal) - service.sh
+# Dolby Atmos 64-bit Studio v9.0.0 (Universal) - service.sh
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90)
 # Developer: PikaBhau
 # SystemUI-Aware Anti-Bootloop Guard: NEVER kills audioserver on boot,
@@ -10,7 +10,7 @@ LOGFILE="$MODPATH/debug-service.log"
 BACKUP_DIR="/data/adb/dolby_pixel7_backup"
 BOOT_CNT_FILE="$BACKUP_DIR/.boot_attempts"
 QS_PKG="io.pixel7.dolby.qs"
-TARGET_VC=800
+TARGET_VC=900
 exec 2>"$LOGFILE"
 set -x
 
@@ -80,6 +80,10 @@ if [ -f "$MODPATH/DolbyQSTile.apk" ]; then
     fi
   fi
   appops set "$QS_PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true
+  appops set "$QS_PKG" RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
+  appops set "$QS_PKG" START_FOREGROUND allow >/dev/null 2>&1 || true
+  dumpsys deviceidle whitelist +"$QS_PKG" >/dev/null 2>&1 || true
+  am set-standby-bucket "$QS_PKG" active >/dev/null 2>&1 || true
 fi
 
 # 3. Ensure safe runtime props (no spoofing, keeps native Pixel Spatial Audio)
@@ -166,4 +170,11 @@ while true; do
   LAST_AF_PID="$CUR_AF"
   LAST_UI_PID="$CUR_UI"
   [ -z "$(pidof vendor.dolby.hardware.dms@2.0-service)" ] && start_dms
+  # Keep Always-On DolbyMonitorService alive while Dolby is enabled so AudioEffects never drop
+  if [ "$(grep '^ENABLED=' "$BACKUP_DIR/config.env" 2>/dev/null | head -n 1 | cut -d= -f2)" != "0" ] && \
+     [ "$(grep '^KEEP_ALIVE=' "$BACKUP_DIR/config.env" 2>/dev/null | head -n 1 | cut -d= -f2)" != "0" ]; then
+    if pm path "$QS_PKG" >/dev/null 2>&1 && [ -z "$(pidof "$QS_PKG")" ]; then
+      am start-foreground-service -n "${QS_PKG}/.DolbyMonitorService" >/dev/null 2>&1 || true
+    fi
+  fi
 done

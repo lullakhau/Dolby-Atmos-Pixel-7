@@ -1,6 +1,6 @@
 {
-  "version": "v8.0.0",
-  "versionCode": 800,
-  "zipUrl": "https://github.com/lullakhau/Dolby-Atmos-Pixel-7/releases/download/v8.0.0/DolbyAtmos-Universal-64bit-v8.0.0.zip",
+  "version": "v9.0.0",
+  "versionCode": 900,
+  "zipUrl": "https://github.com/lullakhau/Dolby-Atmos-Pixel-7/releases/download/v9.0.0/DolbyAtmos-Universal-64bit-v9.0.0.zip",
   "changelog": "https://raw.githubusercontent.com/lullakhau/Dolby-Atmos-Pixel-7/main/CHANGELOG.md"
 }

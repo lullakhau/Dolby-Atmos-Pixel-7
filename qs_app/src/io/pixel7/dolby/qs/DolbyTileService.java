@@ -44,6 +44,7 @@ public class DolbyTileService extends TileService {
 
         // Instant zero-gap toggle (< 5 ms, NO audio pause, NO audioserver restart!)
         DolbyEffectBridge.applyConfig(this, cfg);
+        DolbyMonitorService.syncServiceState(this);
         main.post(() -> applyTileState(cfg.enabled == 1,
             cfg.enabled == 1 ? ProfileStore.modeLabel(cfg.mode) : "Off"));
 

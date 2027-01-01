@@ -5,13 +5,14 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Receives gapless apply/toggle/set_mode broadcasts from dolby_ctl.sh (KernelSU Next WebUI).
+ * Receives gapless broadcasts from dolby_ctl.sh, notification quick actions, boot, and app upgrade.
  * Developer: PikaBhau
  */
 public class DolbyReceiver extends BroadcastReceiver {
     public static final String ACTION_APPLY = "io.pixel7.dolby.qs.ACTION_APPLY";
     public static final String ACTION_TOGGLE = "io.pixel7.dolby.qs.ACTION_TOGGLE";
     public static final String ACTION_SET_MODE = "io.pixel7.dolby.qs.ACTION_SET_MODE";
+    public static final String ACTION_NEXT_MODE = "io.pixel7.dolby.qs.ACTION_NEXT_MODE";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -20,8 +21,18 @@ public class DolbyReceiver extends BroadcastReceiver {
         String act = intent.getAction();
         ProfileStore.Config cfg = ProfileStore.load(context);
 
+        if (Intent.ACTION_BOOT_COMPLETED.equals(act) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(act)) {
+            DolbyEffectBridge.applyConfig(context, cfg);
+            DolbyTileService.requestRefresh(context);
+            DolbyMonitorService.syncServiceState(context);
+            return;
+        }
+
         if (ACTION_TOGGLE.equals(act)) {
             cfg.enabled = cfg.enabled == 1 ? 0 : 1;
+        } else if (ACTION_NEXT_MODE.equals(act)) {
+            cfg.enabled = 1;
+            ProfileStore.applyPreset(cfg, ProfileStore.nextMode(cfg.mode));
         } else if (ACTION_SET_MODE.equals(act)) {
             String m = intent.getStringExtra("mode");
             if (m != null) {

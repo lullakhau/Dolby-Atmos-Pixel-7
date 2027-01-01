@@ -1,10 +1,10 @@
-# Dolby Atmos 64-bit Studio — Universal (`v8.0.0`)
+# Dolby Atmos 64-bit Studio — Universal (`v9.0.0`)
 
 A universal pure 64-bit **Dolby Atmos DAX3 3.8.5.20** Studio module built for **any `arm64-v8a` Android 11–16+ device using HIDL audio (`audio_effects.xml`)** — works with **KernelSU Next**, **KernelSU**, **APatch**, and **Magisk**.
 
 - **Developer:** **PikaBhau**
 - **DSP Base:** Motorola Edge 30 Ultra (`eqs`) `DAX3_3.8.5.20_r1` (`@ShadoV90`-modified 64-bit `libswdap.so`)
-- **Latest Release:** `v8.0.0` (supports **in-app OTA updates** via `updateJson` in KernelSU Next / Magisk / APatch!)
+- **Latest Release:** `v9.0.0` (supports **in-app OTA updates** via `updateJson` in KernelSU Next / Magisk / APatch!)
 - **Primary Tested Device:** Google Pixel 7 (`panther` / `gs201`) — Lunaris AOSP v3.15 (Android 16)
 
 ---
@@ -20,7 +20,9 @@ A universal pure 64-bit **Dolby Atmos DAX3 3.8.5.20** Studio module built for **
   - **Layer 2 (`Live Punch`):** Public Android session-0 AudioFX engine (`LoudnessEnhancer`, `BassBoost`, `Virtualizer`, `Equalizer`) for unmistakable day-and-night ON/OFF contrast on every ROM.
 - **10+ Distinct Modes + 10/20-Band Graphic Equalizer** — including native Moto `Game=8` & `Voice=9` profiles plus full bass, virtual bass, surround, stereo widening, dialogue, volume leveler, loudness lift, and IEQ tone sliders.
 - **Per-App Audio Profiles & Per-Device Audio Memory** — automatic app-based profile switching (`Auto-switch profiles` + searchable `Manage App Profiles`) and independent saved profiles for **Speaker**, **Headphones**, **Bluetooth**, and **USB Audio**.
-- **Pro Studio Tools (v8.0.0)** — Instant **A/B Compare**, **Quick Tone Sculpt** macros (Bass/Vocal/Air), **My Presets** (save/load custom EQ & spatial profiles), offline **Sound Audition** test tones (55Hz/110Hz/1kHz/10kHz/Stereo Pan/Pink Noise), **Safe Headroom Limiter**, **Haptic Feedback**, **Sleep Timer** (15/30/60m), **JSON Export/Import Backup**, **Copy Diagnostic Report**, and **Android Launcher Long-Press Shortcuts**.
+- **Always-On Keep-Alive Protection (v9.0.0)** — Persistent foreground service (non-`persistent`/`directBootAware`) + `OnControlStatusChangeListener` / `OnEnableStatusChangeListener` + `AudioPlaybackCallback` + root Doze whitelist & standby bucket `active` + `onTaskRemoved` auto-restart + notification quick actions (`Turn Off` / `Next Mode`) so effects **never drop out**.
+- **Spatial Sound Mode (`Off`/`Standard`/`Wide`/`Theater`/`360° Spatial`), Bass Cutoff Hz (`80–260Hz`), Volume Leveler (`0–10`), IEQ Amount (`0–16`), Reverb Suppression & Auto-Enable on Headphones/BT.**
+- **Pro Studio Tools** — Instant **A/B Compare**, **Quick Tone Sculpt** macros (Bass/Vocal/Air), **My Presets** (save/load custom EQ & spatial profiles), offline **Sound Audition** test tones (55Hz/110Hz/1kHz/10kHz/Stereo Pan/Pink Noise), **Safe Headroom Limiter**, **Haptic Feedback**, **Sleep Timer** (15/30/60m), **JSON Export/Import Backup**, **Copy Diagnostic Report**, and **Android Launcher Long-Press Shortcuts**.
 - **Quick Settings Tile** — one-tap ON/OFF toggle with live mode subtitle.
 - **Automatic OTA Updates** — shows an **Update** button directly in **KernelSU Next** (and Magisk/APatch) whenever a new release is pushed.
 - **Bootloop-Safe Architecture** — zero `/system/priv-app/` APKs, zero `/system/etc/permissions/`, zero `persistent` / `directBootAware` flags, zero boot-time `audioserver` kills, conditional shims (`libhidlbase`/`libutils` never shadow ROM libs), and a 2-stage SystemUI + `audioserver` 30-second stability guard.
@@ -45,14 +47,14 @@ A universal pure 64-bit **Dolby Atmos DAX3 3.8.5.20** Studio module built for **
 
 ### Method 1 — KernelSU Next (Recommended)
 1. Remove any other Dolby Atmos module and ensure a mount metamodule (e.g. **`magic_mount_rs`**) is active.
-2. Download the latest **`DolbyAtmos-Universal-64bit-v8.0.0.zip`** from the **[Releases](https://github.com/lullakhau/Dolby-Atmos-Pixel-7/releases/latest)** page (**Assets** section).
+2. Download the latest **`DolbyAtmos-Universal-64bit-v9.0.0.zip`** from the **[Releases](https://github.com/lullakhau/Dolby-Atmos-Pixel-7/releases/latest)** page (**Assets** section).
 3. Open **KernelSU Next → Modules → Install** and select the `.zip`.
 4. **Reboot** once installation completes.
 5. Wait **~30 seconds after unlocking** — the SystemUI stability guard confirms a clean boot and automatically installs/upgrades the standalone **Dolby Atmos** app (`io.pixel7.dolby.qs`).
 
 ### Method 2 — Magisk / APatch
 1. Remove any conflicting Dolby module first.
-2. Flash **`DolbyAtmos-Universal-64bit-v8.0.0.zip`** in the **Modules** tab.
+2. Flash **`DolbyAtmos-Universal-64bit-v9.0.0.zip`** in the **Modules** tab.
 3. **Reboot** and wait ~30 seconds after unlock.
 
 ### Post-Install Setup
@@ -62,8 +64,8 @@ A universal pure 64-bit **Dolby Atmos DAX3 3.8.5.20** Studio module built for **
 4. *(Optional)* Grant root to **Dolby Atmos** once in KernelSU Next for **Auto-switch profiles** and full diagnostics.
 
 ### Upgrading & Automatic OTA Updates
-- From **`v8.0.0` onward**, **KernelSU Next** (and Magisk/APatch) will automatically show an **Update** button whenever a new version is released via `updateJson`!
-- Upgrading from `v4.0.0`–`v6.0.0`? Simply flash `v8.0.0` right over your current version — the internal module ID (`DolbyAtmosPixel7`) is kept unchanged so it upgrades cleanly in place.
+- From **`v9.0.0` onward**, **KernelSU Next** (and Magisk/APatch) will automatically show an **Update** button whenever a new version is released via `updateJson`!
+- Upgrading from `v4.0.0`–`v6.0.0`? Simply flash `v9.0.0` right over your current version — the internal module ID (`DolbyAtmosPixel7`) is kept unchanged so it upgrades cleanly in place.
 
 ---
 

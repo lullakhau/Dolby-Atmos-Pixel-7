@@ -5,17 +5,20 @@ import android.content.SharedPreferences;
 
 import org.json.JSONObject;
 
-import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Shared state, presets, Per-App Audio Profiles, and Per-Device Audio Memory store.
+ * Shared state, presets, Per-App Audio Profiles, Per-Device Audio Memory, and Always-On settings.
  * Developer: PikaBhau
  */
 final class ProfileStore {
     private static final String PREFS = "dolby_pixel7_v5";
     private static final ExecutorService DISK_EXEC = Executors.newSingleThreadExecutor();
+
+    static final String[] CYCLE_MODES = new String[]{
+        "dynamic", "movie", "music", "game", "work", "casual", "mood", "bass", "concert", "night"
+    };
 
     static final class Config {
         int enabled = 1;
@@ -23,18 +26,25 @@ final class ProfileStore {
         String endpoint = "both";
         boolean bassEnable = true;
         int bassBoost = 256;
+        int bassCutoff = 180;
         boolean virtualBass = true;
         boolean virtEnable = true;
         int surroundBoost = 72;
         int stereoWiden = 96;
+        String spatialMode = "standard"; // off | standard | wide | theater | 360
+        boolean reverbSupp = false;
         boolean dialogEnable = true;
         int dialogAmt = 7;
         boolean volLevEnable = true;
+        int volLevAmt = 6;
         int calibBoost = 48;
         int ieqPreset = 2;
+        int ieqAmt = 10;
         int[] geqCurve = new int[]{104,96,80,48,16,-8,-8,16,40,64,72,64,56,64,80,96,104,96,80,56};
         int autoSwitch = 0;
         int deviceMemory = 0;
+        int autoEnableHp = 0;
+        int keepAlive = 1;
         int liveReload = 0;
         int safeHeadroom = 1;
 
@@ -48,23 +58,40 @@ final class ProfileStore {
                 o.put("endpoint", endpoint);
                 o.put("bassEnable", bassEnable);
                 o.put("bassBoost", bassBoost);
+                o.put("bassCutoff", bassCutoff);
                 o.put("virtualBass", virtualBass);
                 o.put("virtEnable", virtEnable);
                 o.put("surroundBoost", surroundBoost);
                 o.put("stereoWiden", stereoWiden);
+                o.put("spatialMode", spatialMode);
+                o.put("reverbSupp", reverbSupp);
                 o.put("dialogEnable", dialogEnable);
                 o.put("dialogAmt", dialogAmt);
                 o.put("volLevEnable", volLevEnable);
+                o.put("volLevAmt", volLevAmt);
                 o.put("calibBoost", calibBoost);
                 o.put("ieqPreset", ieqPreset);
+                o.put("ieqAmt", ieqAmt);
                 o.put("geqCurve", joinIntArray(geqCurve));
                 o.put("autoSwitch", autoSwitch);
                 o.put("deviceMemory", deviceMemory);
+                o.put("autoEnableHp", autoEnableHp);
+                o.put("keepAlive", keepAlive);
                 o.put("liveReload", liveReload);
                 o.put("safeHeadroom", safeHeadroom);
             } catch (Throwable ignored) {}
             return o;
         }
+    }
+
+    static String nextMode(String cur) {
+        String m = normMode(cur);
+        for (int i = 0; i < CYCLE_MODES.length; i++) {
+            if (CYCLE_MODES[i].equals(m)) {
+                return CYCLE_MODES[(i + 1) % CYCLE_MODES.length];
+            }
+        }
+        return "dynamic";
     }
 
     static String normMode(String m) {
@@ -116,86 +143,115 @@ final class ProfileStore {
         }
     }
 
+    static void applySpatialMode(Config c, String sp) {
+        if (sp == null) return;
+        c.spatialMode = sp;
+        switch (sp) {
+            case "off":
+                c.virtEnable = false; c.surroundBoost = 0; c.stereoWiden = 0; break;
+            case "wide":
+                c.virtEnable = true; c.surroundBoost = 80; c.stereoWiden = 128; break;
+            case "theater":
+                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 148; break;
+            case "360":
+                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 160; break;
+            default: // standard
+                c.spatialMode = "standard";
+                c.virtEnable = true; c.surroundBoost = 64; c.stereoWiden = 92; break;
+        }
+    }
+
     static void applyPreset(Config c, String modeId) {
         String m = normMode(modeId);
         c.mode = m;
         switch (m) {
             case "movie":
-                c.bassEnable = true; c.bassBoost = 304; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 128;
-                c.dialogEnable = true; c.dialogAmt = 14; c.volLevEnable = true; c.calibBoost = 56;
-                c.ieqPreset = 1;
+                c.bassEnable = true; c.bassBoost = 304; c.bassCutoff = 200; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 128; c.spatialMode = "theater";
+                c.reverbSupp = false; c.dialogEnable = true; c.dialogAmt = 14;
+                c.volLevEnable = true; c.volLevAmt = 7; c.calibBoost = 56;
+                c.ieqPreset = 1; c.ieqAmt = 12;
                 c.geqCurve = new int[]{144,136,112,72,24,-16,-32,-24,16,56,96,112,96,64,56,72,96,104,88,64};
                 break;
             case "music":
-                c.bassEnable = true; c.bassBoost = 272; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 64; c.stereoWiden = 108;
-                c.dialogEnable = false; c.dialogAmt = 0; c.volLevEnable = true; c.calibBoost = 48;
-                c.ieqPreset = 3;
+                c.bassEnable = true; c.bassBoost = 272; c.bassCutoff = 160; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 64; c.stereoWiden = 108; c.spatialMode = "wide";
+                c.reverbSupp = true; c.dialogEnable = false; c.dialogAmt = 0;
+                c.volLevEnable = true; c.volLevAmt = 4; c.calibBoost = 48;
+                c.ieqPreset = 3; c.ieqAmt = 11;
                 c.geqCurve = new int[]{128,112,96,64,24,-16,-24,-8,16,40,56,64,72,88,96,104,112,104,88,64};
                 break;
             case "game":
-                c.bassEnable = true; c.bassBoost = 144; c.virtualBass = false;
-                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 144;
-                c.dialogEnable = true; c.dialogAmt = 12; c.volLevEnable = true; c.calibBoost = 52;
-                c.ieqPreset = 1;
+                c.bassEnable = true; c.bassBoost = 144; c.bassCutoff = 140; c.virtualBass = false;
+                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 144; c.spatialMode = "360";
+                c.reverbSupp = true; c.dialogEnable = true; c.dialogAmt = 12;
+                c.volLevEnable = true; c.volLevAmt = 8; c.calibBoost = 52;
+                c.ieqPreset = 1; c.ieqAmt = 12;
                 c.geqCurve = new int[]{-40,-32,-16,8,24,40,64,88,112,136,152,144,128,112,96,80,64,48,32,16};
                 break;
             case "work":
-                c.bassEnable = false; c.bassBoost = 0; c.virtualBass = false;
-                c.virtEnable = false; c.surroundBoost = 0; c.stereoWiden = 0;
-                c.dialogEnable = true; c.dialogAmt = 16; c.volLevEnable = true; c.calibBoost = 44;
-                c.ieqPreset = 1;
+                c.bassEnable = false; c.bassBoost = 0; c.bassCutoff = 100; c.virtualBass = false;
+                c.virtEnable = false; c.surroundBoost = 0; c.stereoWiden = 0; c.spatialMode = "off";
+                c.reverbSupp = true; c.dialogEnable = true; c.dialogAmt = 16;
+                c.volLevEnable = true; c.volLevAmt = 9; c.calibBoost = 44;
+                c.ieqPreset = 1; c.ieqAmt = 10;
                 c.geqCurve = new int[]{-144,-128,-96,-56,-16,32,80,120,152,152,144,128,96,56,16,-16,-48,-64,-80,-80};
                 break;
             case "casual":
-                c.bassEnable = true; c.bassBoost = 192; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 48; c.stereoWiden = 64;
-                c.dialogEnable = true; c.dialogAmt = 6; c.volLevEnable = true; c.calibBoost = 36;
-                c.ieqPreset = 2;
+                c.bassEnable = true; c.bassBoost = 192; c.bassCutoff = 160; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 48; c.stereoWiden = 64; c.spatialMode = "standard";
+                c.reverbSupp = false; c.dialogEnable = true; c.dialogAmt = 6;
+                c.volLevEnable = true; c.volLevAmt = 5; c.calibBoost = 36;
+                c.ieqPreset = 2; c.ieqAmt = 8;
                 c.geqCurve = new int[]{72,64,56,36,16,0,0,16,32,48,48,40,32,32,40,48,48,40,28,16};
                 break;
             case "mood":
-                c.bassEnable = true; c.bassBoost = 288; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 92; c.stereoWiden = 152;
-                c.dialogEnable = false; c.dialogAmt = 0; c.volLevEnable = true; c.calibBoost = 48;
-                c.ieqPreset = 3;
+                c.bassEnable = true; c.bassBoost = 288; c.bassCutoff = 180; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 92; c.stereoWiden = 152; c.spatialMode = "theater";
+                c.reverbSupp = false; c.dialogEnable = false; c.dialogAmt = 0;
+                c.volLevEnable = true; c.volLevAmt = 5; c.calibBoost = 48;
+                c.ieqPreset = 3; c.ieqAmt = 12;
                 c.geqCurve = new int[]{128,120,104,72,40,16,0,8,24,40,48,36,28,40,64,80,96,88,72,48};
                 break;
             case "bass":
-                c.bassEnable = true; c.bassBoost = 368; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 56; c.stereoWiden = 84;
-                c.dialogEnable = false; c.dialogAmt = 0; c.volLevEnable = true; c.calibBoost = 56;
-                c.ieqPreset = 3;
+                c.bassEnable = true; c.bassBoost = 368; c.bassCutoff = 220; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 56; c.stereoWiden = 84; c.spatialMode = "standard";
+                c.reverbSupp = false; c.dialogEnable = false; c.dialogAmt = 0;
+                c.volLevEnable = true; c.volLevAmt = 4; c.calibBoost = 56;
+                c.ieqPreset = 3; c.ieqAmt = 12;
                 c.geqCurve = new int[]{192,184,168,144,112,64,24,-16,-24,-16,8,24,40,48,40,32,40,48,32,16};
                 break;
             case "concert":
-                c.bassEnable = true; c.bassBoost = 240; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 160;
-                c.dialogEnable = false; c.dialogAmt = 0; c.volLevEnable = true; c.calibBoost = 48;
-                c.ieqPreset = 3;
+                c.bassEnable = true; c.bassBoost = 240; c.bassCutoff = 180; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 96; c.stereoWiden = 160; c.spatialMode = "360";
+                c.reverbSupp = false; c.dialogEnable = false; c.dialogAmt = 0;
+                c.volLevEnable = true; c.volLevAmt = 4; c.calibBoost = 48;
+                c.ieqPreset = 3; c.ieqAmt = 11;
                 c.geqCurve = new int[]{112,104,88,64,40,16,8,24,48,64,64,48,40,56,80,96,112,104,88,64};
                 break;
             case "night":
-                c.bassEnable = false; c.bassBoost = 64; c.virtualBass = false;
-                c.virtEnable = true; c.surroundBoost = 32; c.stereoWiden = 48;
-                c.dialogEnable = true; c.dialogAmt = 14; c.volLevEnable = true; c.calibBoost = 40;
-                c.ieqPreset = 2;
+                c.bassEnable = false; c.bassBoost = 64; c.bassCutoff = 120; c.virtualBass = false;
+                c.virtEnable = true; c.surroundBoost = 32; c.stereoWiden = 48; c.spatialMode = "standard";
+                c.reverbSupp = true; c.dialogEnable = true; c.dialogAmt = 14;
+                c.volLevEnable = true; c.volLevAmt = 10; c.calibBoost = 40;
+                c.ieqPreset = 2; c.ieqAmt = 9;
                 c.geqCurve = new int[]{-96,-80,-56,-24,0,16,40,64,88,96,88,72,56,40,16,-8,-24,-40,-48,-56};
                 break;
             case "flat":
-                c.bassEnable = false; c.bassBoost = 0; c.virtualBass = false;
-                c.virtEnable = false; c.surroundBoost = 0; c.stereoWiden = 0;
-                c.dialogEnable = false; c.dialogAmt = 0; c.volLevEnable = false; c.calibBoost = 0;
-                c.ieqPreset = 2;
+                c.bassEnable = false; c.bassBoost = 0; c.bassCutoff = 120; c.virtualBass = false;
+                c.virtEnable = false; c.surroundBoost = 0; c.stereoWiden = 0; c.spatialMode = "off";
+                c.reverbSupp = false; c.dialogEnable = false; c.dialogAmt = 0;
+                c.volLevEnable = false; c.volLevAmt = 0; c.calibBoost = 0;
+                c.ieqPreset = 2; c.ieqAmt = 0;
                 c.geqCurve = new int[20];
                 break;
             default: // dynamic
                 c.mode = "dynamic";
-                c.bassEnable = true; c.bassBoost = 256; c.virtualBass = true;
-                c.virtEnable = true; c.surroundBoost = 72; c.stereoWiden = 96;
-                c.dialogEnable = true; c.dialogAmt = 7; c.volLevEnable = true; c.calibBoost = 48;
-                c.ieqPreset = 2;
+                c.bassEnable = true; c.bassBoost = 256; c.bassCutoff = 180; c.virtualBass = true;
+                c.virtEnable = true; c.surroundBoost = 72; c.stereoWiden = 96; c.spatialMode = "standard";
+                c.reverbSupp = false; c.dialogEnable = true; c.dialogAmt = 7;
+                c.volLevEnable = true; c.volLevAmt = 6; c.calibBoost = 48;
+                c.ieqPreset = 2; c.ieqAmt = 10;
                 c.geqCurve = new int[]{104,96,80,48,16,-8,-8,16,40,64,72,64,56,64,80,96,104,96,80,56};
                 break;
         }
@@ -213,18 +269,25 @@ final class ProfileStore {
         c.endpoint = p.getString("endpoint", "both");
         c.bassEnable = p.getBoolean("bassEnable", true);
         c.bassBoost = p.getInt("bassBoost", 256);
+        c.bassCutoff = p.getInt("bassCutoff", 180);
         c.virtualBass = p.getBoolean("virtualBass", true);
         c.virtEnable = p.getBoolean("virtEnable", true);
         c.surroundBoost = p.getInt("surroundBoost", 72);
         c.stereoWiden = p.getInt("stereoWiden", 96);
+        c.spatialMode = p.getString("spatialMode", "standard");
+        c.reverbSupp = p.getBoolean("reverbSupp", false);
         c.dialogEnable = p.getBoolean("dialogEnable", true);
         c.dialogAmt = p.getInt("dialogAmt", 7);
         c.volLevEnable = p.getBoolean("volLevEnable", true);
+        c.volLevAmt = p.getInt("volLevAmt", 6);
         c.calibBoost = p.getInt("calibBoost", 48);
         c.ieqPreset = p.getInt("ieqPreset", 2);
+        c.ieqAmt = p.getInt("ieqAmt", 10);
         c.geqCurve = parseIntArray(p.getString("geqCurve", joinIntArray(c.geqCurve)));
         c.autoSwitch = p.getInt("autoSwitch", 0);
         c.deviceMemory = p.getInt("deviceMemory", 0);
+        c.autoEnableHp = p.getInt("autoEnableHp", 0);
+        c.keepAlive = p.getInt("keepAlive", 1);
         c.liveReload = p.getInt("liveReload", 0);
         c.safeHeadroom = p.getInt("safeHeadroom", 1);
         return c;
@@ -237,29 +300,33 @@ final class ProfileStore {
             .putString("endpoint", c.endpoint)
             .putBoolean("bassEnable", c.bassEnable)
             .putInt("bassBoost", c.bassBoost)
+            .putInt("bassCutoff", c.bassCutoff)
             .putBoolean("virtualBass", c.virtualBass)
             .putBoolean("virtEnable", c.virtEnable)
             .putInt("surroundBoost", c.surroundBoost)
             .putInt("stereoWiden", c.stereoWiden)
+            .putString("spatialMode", c.spatialMode)
+            .putBoolean("reverbSupp", c.reverbSupp)
             .putBoolean("dialogEnable", c.dialogEnable)
             .putInt("dialogAmt", c.dialogAmt)
             .putBoolean("volLevEnable", c.volLevEnable)
+            .putInt("volLevAmt", c.volLevAmt)
             .putInt("calibBoost", c.calibBoost)
             .putInt("ieqPreset", c.ieqPreset)
+            .putInt("ieqAmt", c.ieqAmt)
             .putString("geqCurve", joinIntArray(c.geqCurve))
             .putInt("autoSwitch", c.autoSwitch)
             .putInt("deviceMemory", c.deviceMemory)
+            .putInt("autoEnableHp", c.autoEnableHp)
+            .putInt("keepAlive", c.keepAlive)
             .putInt("liveReload", c.liveReload)
             .putInt("safeHeadroom", c.safeHeadroom)
             .apply();
     }
 
     static JSONObject loadAppProfiles(Context ctx) {
-        try {
-            return new JSONObject(prefs(ctx).getString("appProfiles", "{}"));
-        } catch (Throwable t) {
-            return new JSONObject();
-        }
+        try { return new JSONObject(prefs(ctx).getString("appProfiles", "{}")); }
+        catch (Throwable t) { return new JSONObject(); }
     }
 
     static void saveAppProfiles(Context ctx, String json) {
@@ -273,11 +340,8 @@ final class ProfileStore {
     }
 
     static JSONObject loadDeviceMemory(Context ctx) {
-        try {
-            return new JSONObject(prefs(ctx).getString("deviceMemoryMap", "{}"));
-        } catch (Throwable t) {
-            return new JSONObject();
-        }
+        try { return new JSONObject(prefs(ctx).getString("deviceMemoryMap", "{}")); }
+        catch (Throwable t) { return new JSONObject(); }
     }
 
     static void rememberDevice(Context ctx, String routeKey, int enabled, String mode) {
@@ -298,24 +362,30 @@ final class ProfileStore {
             "ENDPOINT=" + c.endpoint + "\n" +
             "BASS_ENABLE=" + c.bassEnable + "\n" +
             "BASS_BOOST=" + c.bassBoost + "\n" +
+            "BASS_CUTOFF=" + c.bassCutoff + "\n" +
             "VIRTUAL_BASS=" + c.virtualBass + "\n" +
             "VIRT_ENABLE=" + c.virtEnable + "\n" +
             "SURROUND_BOOST=" + c.surroundBoost + "\n" +
             "STEREO_WIDEN=" + c.stereoWiden + "\n" +
+            "SPATIAL_MODE=" + c.spatialMode + "\n" +
+            "REVERB_SUPP=" + c.reverbSupp + "\n" +
             "DIALOG_ENABLE=" + c.dialogEnable + "\n" +
             "DIALOG_AMT=" + c.dialogAmt + "\n" +
             "VOL_LEV_ENABLE=" + c.volLevEnable + "\n" +
+            "VOL_LEV_AMT=" + c.volLevAmt + "\n" +
             "CALIB_BOOST=" + c.calibBoost + "\n" +
             "IEQ_PRESET=" + c.ieqPreset + "\n" +
+            "IEQ_AMT=" + c.ieqAmt + "\n" +
             "GEQ_ENABLE=true\n" +
             "GEQ_CURVE=" + joinIntArray(c.geqCurve) + "\n" +
             "AUTO_SWITCH=" + c.autoSwitch + "\n" +
             "DEVICE_MEMORY=" + c.deviceMemory + "\n" +
+            "AUTO_ENABLE_HP=" + c.autoEnableHp + "\n" +
+            "KEEP_ALIVE=" + c.keepAlive + "\n" +
             "LIVE_RELOAD=" + c.liveReload + "\n" +
             "SAFE_HEADROOM=" + c.safeHeadroom + "\n";
 
         DISK_EXEC.execute(() -> {
-            // Update module config.env & dax-default.xml silently for reboot persistence — NEVER restarts audioserver!
             String cmd = "TMP=/data/local/tmp/dolby_sync.env; cat <<'EOF' > \"$TMP\"\n" +
                 env + "EOF\nDOLBY_OFFLINE_TEST=1 sh " + ShellHelper.CTL + " apply \"$TMP\" >/dev/null 2>&1; rm -f \"$TMP\"";
             ShellHelper.runRoot(cmd);

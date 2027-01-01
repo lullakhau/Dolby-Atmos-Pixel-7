@@ -1,22 +1,25 @@
 # Changelog
 
-## v8.0.0 — Pro Studio Edition (by PikaBhau)
-- **Instant A/B Sound Compare:** Tap the new **A/B** pill on the hero card to flip straight between processed Dolby Atmos and raw stock audio in real time.
-- **Quick Tone Sculpt Macros:** Three expressive sliders (**Bass Punch**, **Vocal Clarity**, **Air & Treble**) dynamically sculpt all 20 EQ bands in one swipe.
-- **My Presets (Custom User Presets):** Save, load, overwrite, and delete your own custom EQ + spatial profiles (e.g. *My IEMs*, *Car BT*, *Late Night*).
-- **Built-in Offline Sound Audition:** Zero-permission Web Audio API test tones (**Sub-Bass 55Hz**, **Punch 110Hz**, **Vocal 1kHz**, **Air 10kHz**, **Stereo L/R Pan**, **Pink Noise**) to instantly test clarity, sub-bass, and soundstage.
-- **Safe Headroom Limiter:** Gentle cap on loudness lift (ON by default) to protect small phone speakers from distortion at 100% volume; toggle OFF for full uncapped boost.
-- **Haptic Feedback:** Crisp tick vibration on toggles, mode switches, and preset taps (toggleable in Settings).
-- **Sleep / Auto-Off Timer:** Built-in `15m` / `30m` / `60m` countdown timer that automatically turns Dolby Atmos off.
-- **Export / Import JSON Backup & Copy Diagnostic Report:** Share or restore your full configuration, custom presets, and per-app profiles in one tap, or copy a clean diagnostic report for bug reports.
-- **Android Launcher Long-Press App Shortcuts:** Long-press the **Dolby Atmos** icon for 1-tap **Toggle On/Off**, **Dynamic**, **Movie/Video**, **Music**, and **Bass Extreme**.
+## v9.0.0 — Always-On Keep-Alive Edition (by PikaBhau)
+- **Fixed Effects Dropping Out After Time (Always-On Keep-Alive):**
+  - Previously `DolbyMonitorService` stopped itself when Per-App Auto-Switch and Device Memory were off, allowing Android to kill the process and destroy session-0 AudioEffects.
+  - Added **`Always-On Keep-Alive`** (ON by default): keeps `DolbyMonitorService` running whenever Dolby Atmos is enabled, with `onTaskRemoved()` auto-restart if swiped from Recents.
+  - Added **`OnControlStatusChangeListener` & `OnEnableStatusChangeListener`** on every active effect (`daxEffect`, `LoudnessEnhancer`, `BassBoost`, `Virtualizer`, `Equalizer`) plus a lightweight heartbeat & **`AudioPlaybackCallback`** that silently re-locks any dropped effect in `< 3 ms` with zero audio gap.
+  - Added root **Doze whitelist** (`dumpsys deviceidle whitelist`), `RUN_ANY_IN_BACKGROUND allow`, `START_FOREGROUND allow`, and `active` standby bucket in `service.sh`, plus a **1-tap `Allow Unrestricted Battery`** button in Settings.
+  - Added **Notification Quick Actions** (**`Turn Off`/`Turn On`** and **`Next Mode`**) and `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` receiver restore.
+- **New Dolby Atmos Features (Inspired by Xiaomi, Samsung, OnePlus, Moto & Sony):**
+  - **Spatial Sound Mode Selector:** `Off` / `Standard` / `Wide` / `Theater` / `360° Spatial`.
+  - **Bass Cutoff Frequency Selector:** `80Hz` / `120Hz` / `160Hz` / `180Hz` / `220Hz` / `260Hz`.
+  - **Volume Leveler Strength Slider (`0–10`)** & **Intelligent EQ Amount Slider (`0–16`)**.
+  - **Reverb Suppression Toggle** (cleans up muddy echoes).
+  - **Auto-Enable on Headphones / Bluetooth / USB DAC.**
+  - Live **Keep-Alive status badge** (`Protected` / `Re-locked Nx`).
 
-## v7.0.0 — Universal 64-bit Edition (by PikaBhau)
-- Added KernelSU Next OTA updates (`updateJson` + automated GitHub Actions release pipeline).
-- Generalized module for any `arm64-v8a` Android 11–16+ device with HIDL `audio_effects.xml`.
-- Added Material 3 Expressive animations (staggered entrance, aurora shimmer, mode-reactive waveform visualizer, tap ripples, spring checkmark pop, bouncy toasts).
+## v8.0.0 — Pro Studio Edition
+- Instant A/B Sound Compare, Quick Tone Sculpt macros, Custom Saved Presets, Offline Sound Audition test tones, Safe Headroom Limiter, Haptic Feedback, Sleep Timer, JSON Export/Import Backup, Copy Diagnostic Report, and Android Launcher App Shortcuts.
+
+## v7.0.0 — Universal 64-bit Edition
+- Automatic KernelSU Next OTA updates (`updateJson` + GitHub Actions `release.yml`), Universal `arm64-v8a` branding, and Material 3 Expressive animations.
 
 ## v6.0.0 — Moto DAX3 3.8.5.20 & Dual-Engine Zero-Gap
-- Upgraded DSP base to **Motorola Edge 30 Ultra (`eqs`) `DAX3_3.8.5.20_r1`** (`@ShadoV90`-modified 64-bit `libswdap.so`) with 10 native profiles (`Game=8`, `Voice=9`) and de-choked speaker tunings.
-- Added Dual-Engine Zero-Gap DSP (DAX3 Binder IPC + public session-0 `Live Punch` AudioFX engine).
-- Fixed SELinux rules for app IPC, defaulted to `STREAM_MODE=0` / `LIVE_RELOAD=0`, and crash-proofed `io.pixel7.dolby.qs`.
+- Moto Edge 30 Ultra `DAX3_3.8.5.20_r1` (`@ShadoV90` 64-bit `libswdap.so`), Dual-Engine Zero-Gap DSP, SELinux app IPC fix, and crash-proof `io.pixel7.dolby.qs`.

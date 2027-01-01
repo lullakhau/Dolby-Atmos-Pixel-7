@@ -953,7 +953,7 @@
   .m3-switch .thumb { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s var(--ease), height 0.2s var(--ease), background 0.22s var(--ease); }
 
 
-  /* ── v8.0.0 Pro Studio Additions ── */
+  /* ── v9.0.0 Pro Studio Additions ── */
   .ab-btn {
     border: 1px solid rgba(11,33,76,0.18);
     background: rgba(11,33,76,0.10);
@@ -1188,6 +1188,15 @@
         <div class="m3-switch" id="devMemToggle"><div class="thumb"></div></div>
       </div>
 
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Auto-enable on Headphones / BT</div>
+          <div class="toggle-sub">Automatically turn Dolby Atmos on when connecting headphones, Bluetooth, or USB DAC</div>
+        </div>
+        <div class="m3-switch" id="autoEnableHpToggle"><div class="thumb"></div></div>
+      </div>
+
       <button class="pill-btn" id="manageAppsBtn">
         <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></svg>
         <span>Manage App Profiles</span>
@@ -1308,6 +1317,24 @@
         <div class="m3-switch on" id="swVBass"><div class="thumb"></div></div>
       </div>
       <div class="divider"></div>
+      <div class="section-desc" style="margin:6px 0 6px">Bass Cutoff Frequency</div>
+      <div class="chip-grid" id="cutoffChips" style="margin-bottom:10px">
+        <button class="chip-btn" data-hz="80">80 Hz</button>
+        <button class="chip-btn" data-hz="120">120 Hz</button>
+        <button class="chip-btn" data-hz="160">160 Hz</button>
+        <button class="chip-btn active" data-hz="180">180 Hz</button>
+        <button class="chip-btn" data-hz="220">220 Hz</button>
+        <button class="chip-btn" data-hz="260">260 Hz</button>
+      </div>
+      <div class="divider"></div>
+      <div class="section-desc" style="margin:10px 0 6px">Spatial Sound Mode</div>
+      <div class="chip-grid" id="spatialChips" style="margin-bottom:8px">
+        <button class="chip-btn" data-sp="off">Off</button>
+        <button class="chip-btn active" data-sp="standard">Standard</button>
+        <button class="chip-btn" data-sp="wide">Wide</button>
+        <button class="chip-btn" data-sp="theater">Theater</button>
+        <button class="chip-btn" data-sp="360">360° Spatial</button>
+      </div>
       <div class="toggle-row">
         <div class="toggle-info"><div class="toggle-title">Surround Virtualizer</div><div class="toggle-sub">Wide 3D Dolby Atmos soundstage</div></div>
         <div class="m3-switch on" id="swVirt"><div class="thumb"></div></div>
@@ -1331,6 +1358,10 @@
         <div class="m3-switch on" id="swVL"><div class="thumb"></div></div>
       </div>
       <div class="slider-block">
+        <div class="slider-top"><span>Volume Leveler Strength</span><span class="slider-val" id="valVL">6 / 10</span></div>
+        <input type="range" class="m3-slider" id="slVL" min="0" max="10" step="1" value="6">
+      </div>
+      <div class="slider-block">
         <div class="slider-top"><span>Loudness Lift</span><span class="slider-val" id="valCalib">+3.0 dB</span></div>
         <input type="range" class="m3-slider" id="slCalib" min="0" max="96" step="4" value="48">
       </div>
@@ -1340,6 +1371,16 @@
         <button class="seg-btn" data-ieq="1">Detailed</button>
         <button class="seg-btn active" data-ieq="2">Balanced</button>
         <button class="seg-btn" data-ieq="3">Warm</button>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-top"><span>Intelligent EQ Amount</span><span class="slider-val" id="valIeqAmt">10 / 16</span></div>
+        <input type="range" class="m3-slider" id="slIeqAmt" min="0" max="16" step="1" value="10">
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">Reverb Suppression</div><div class="toggle-sub">Tightens muddy echoes for cleaner clarity (Sony DAX3)</div></div>
+        <div class="m3-switch" id="swReverb"><div class="thumb"></div></div>
       </div>
 
       <button class="pill-btn" id="applyCustomBtn">Apply Custom Tuning</button>
@@ -1359,6 +1400,17 @@
       </div>
 
       <button class="pill-btn" id="qsActionBtn" style="margin-top:0">Add Dolby Tile to Quick Settings</button>
+
+      <div class="toggle-row" style="margin-top:8px">
+        <div class="toggle-info">
+          <div class="toggle-title">Always-On Keep-Alive <span class="route-pill" id="guardPill" style="margin-left:4px">Protected</span></div>
+          <div class="toggle-sub">Keeps Dolby Atmos permanently locked in the background so it never drops out on track switches, calls, or Bluetooth reconnects.</div>
+        </div>
+        <div class="m3-switch on" id="keepAliveToggle"><div class="thumb"></div></div>
+      </div>
+      <button class="pill-btn secondary" id="batteryBtn" style="margin-top:4px;margin-bottom:6px">Allow Unrestricted Battery</button>
+      <div class="divider"></div>
+
 
       <div class="toggle-row" style="margin-top:6px">
         <div class="toggle-info">
@@ -1437,7 +1489,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">Developed by PikaBhau</div>
-        <div class="dev-meta">Dolby Atmos 64-bit Studio v8.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
+        <div class="dev-meta">Dolby Atmos 64-bit Studio v9.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
       </div>
     </div>
   </section>
@@ -1472,7 +1524,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">PikaBhau</div>
-        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v8.0.0</div>
+        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v9.0.0</div>
       </div>
     </div>
     <div style="font-size:13px;color:var(--text-sub);line-height:1.55;margin-bottom:10px">
@@ -1585,6 +1637,8 @@
     geqCurve: PRESETS.dynamic.geq.slice(),
     autoSwitch: 0, deviceMemory: 0, liveReload: 0,
     route: 'Speaker', bridgeActive: false,
+    bassCutoff: 180, spatialMode: 'standard', volLevAmt: 6, ieqAmt: 10, reverbSupp: false,
+    keepAlive: 1, autoEnableHp: 0, relockCount: 0, batteryExempt: false,
     safeHeadroom: 1, haptics: 1,
     appProfiles: {},
     customPresets: [],
@@ -1739,6 +1793,15 @@
     setSwitch($('devMemToggle'), state.deviceMemory === 1);
     setSwitch($('legacyReloadToggle'), state.liveReload === 1);
     setSwitch($('safeHeadroomToggle'), state.safeHeadroom === 1);
+    setSwitch($('keepAliveToggle'), state.keepAlive === 1);
+    setSwitch($('autoEnableHpToggle'), state.autoEnableHp === 1);
+    setSwitch($('swReverb'), state.reverbSupp);
+    $('slVL').value = state.volLevAmt; $('valVL').textContent = `${state.volLevAmt} / 10`;
+    $('slIeqAmt').value = state.ieqAmt; $('valIeqAmt').textContent = `${state.ieqAmt} / 16`;
+    document.querySelectorAll('#cutoffChips .chip-btn').forEach(b => b.classList.toggle('active', +b.dataset.hz === +state.bassCutoff));
+    document.querySelectorAll('#spatialChips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.sp === state.spatialMode));
+    if ($('guardPill')) $('guardPill').textContent = state.keepAlive === 1 ? (state.relockCount > 0 ? `Re-locked ${state.relockCount}x` : 'Protected') : 'Off';
+    if ($('batteryBtn')) $('batteryBtn').textContent = state.batteryExempt ? 'Battery Unrestricted (Active)' : 'Allow Unrestricted Battery';
     setSwitch($('hapticToggle'), state.haptics === 1);
     renderCustomPresets();
     const cnt = Object.keys(state.appProfiles || {}).length;
@@ -1763,7 +1826,7 @@
     buildEqBars();
 
     // Settings tab
-    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v8.0.0)' : 'Install Dolby Atmos QS App');
+    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v9.0.0)' : 'Install Dolby Atmos QS App');
     $('rearmBtn').style.display = state.status.safeMode ? 'flex' : 'none';
     renderStats();
   }
@@ -1808,6 +1871,8 @@
     state.status = j;
     if (typeof j.bridgeActive === 'boolean') state.bridgeActive = j.bridgeActive;
     if (j.engineLabel) state.engineLabel = j.engineLabel;
+    if (j.relockCount !== undefined) state.relockCount = +j.relockCount;
+    if (typeof j.batteryExempt === 'boolean') state.batteryExempt = j.batteryExempt;
     if (j.route) state.route = j.route;
     const c = j.config || j;
     if (c.enabled !== undefined) state.enabled = +c.enabled;
@@ -1832,6 +1897,13 @@
     if (c.deviceMemory !== undefined) state.deviceMemory = (+c.deviceMemory || c.deviceMemory === true) ? 1 : 0;
     if (c.liveReload !== undefined) state.liveReload = (+c.liveReload || c.liveReload === true) ? 1 : 0;
     if (c.safeHeadroom !== undefined) state.safeHeadroom = (+c.safeHeadroom || c.safeHeadroom === true) ? 1 : 0;
+    if (c.keepAlive !== undefined) state.keepAlive = (+c.keepAlive || c.keepAlive === true) ? 1 : 0;
+    if (c.autoEnableHp !== undefined) state.autoEnableHp = (+c.autoEnableHp || c.autoEnableHp === true) ? 1 : 0;
+    if (c.bassCutoff !== undefined) state.bassCutoff = +c.bassCutoff;
+    if (c.spatialMode) state.spatialMode = c.spatialMode;
+    if (c.volLevAmt !== undefined) state.volLevAmt = +c.volLevAmt;
+    if (c.ieqAmt !== undefined) state.ieqAmt = +c.ieqAmt;
+    if (c.reverbSupp !== undefined) state.reverbSupp = !!c.reverbSupp;
     if (c.haptics !== undefined) state.haptics = (+c.haptics || c.haptics === true) ? 1 : 0;
     if (j.appProfiles && typeof j.appProfiles === 'object') state.appProfiles = j.appProfiles;
     buildWave(state.mode);
@@ -1906,6 +1978,7 @@
       virtEnable: state.virtEnable, stereoWiden: state.stereoWiden,
       dialogEnable: state.dialogEnable, dialogAmt: state.dialogAmt,
       volLevEnable: state.volLevEnable, calibBoost: state.calibBoost,
+      bassCutoff: state.bassCutoff, spatialMode: state.spatialMode, volLevAmt: state.volLevAmt, ieqAmt: state.ieqAmt, reverbSupp: state.reverbSupp,
       ieqPreset: state.ieqPreset, geqCurve: state.geqCurve.join(',')
     };
     if (IS_NATIVE) {
@@ -2092,7 +2165,7 @@
       const r = await ksuExec(`sh "${CTL}" diag`);
       out.textContent = r.stdout || r.stderr || 'No output';
     } else {
-      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v8.0.0';
+      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v9.0.0';
     }
   };
   $('resetBtn').onclick = async () => {
@@ -2125,7 +2198,7 @@
   });
 
 
-  // ── v8.0.0 Studio Pro Features: Haptics, A/B, Tone Macros, Custom Presets, Test Tones, Sleep Timer, Backup ──
+  // ── v9.0.0 Studio Pro Features: Haptics, A/B, Tone Macros, Custom Presets, Test Tones, Sleep Timer, Backup ──
   function buzz(ms) {
     if (state.haptics !== 1) return;
     try {
@@ -2328,6 +2401,38 @@
     if (IS_NATIVE) window.DolbyNative.setPref('safeHeadroom', String(next));
     else if (IS_KSU) ksuExec(`sh "${CTL}" set_prefs safe_headroom=${next}`);
     toast(next ? 'Safe Headroom ON' : 'Full Uncapped Boost');
+  };
+  document.querySelectorAll('#cutoffChips .chip-btn').forEach(b => b.onclick = () => {
+    state.bassCutoff = +b.dataset.hz; buzz(10); renderUI();
+  });
+  document.querySelectorAll('#spatialChips .chip-btn').forEach(b => b.onclick = () => {
+    state.spatialMode = b.dataset.sp;
+    if (b.dataset.sp === 'off') { state.virtEnable = false; state.stereoWiden = 0; }
+    else if (b.dataset.sp === 'standard') { state.virtEnable = true; state.stereoWiden = 92; }
+    else if (b.dataset.sp === 'wide') { state.virtEnable = true; state.stereoWiden = 128; }
+    else if (b.dataset.sp === 'theater') { state.virtEnable = true; state.stereoWiden = 148; }
+    else if (b.dataset.sp === '360') { state.virtEnable = true; state.stereoWiden = 160; }
+    buzz(12); renderUI(); applyCustom();
+  });
+  $('slVL').oninput = e => { state.volLevAmt = +e.target.value; $('valVL').textContent = `${state.volLevAmt} / 10`; };
+  $('slIeqAmt').oninput = e => { state.ieqAmt = +e.target.value; $('valIeqAmt').textContent = `${state.ieqAmt} / 16`; };
+  $('swReverb').onclick = () => { state.reverbSupp = !state.reverbSupp; setSwitch($('swReverb'), state.reverbSupp); buzz(10); };
+  $('keepAliveToggle').onclick = () => {
+    const next = state.keepAlive ? 0 : 1; buzz(12); state.keepAlive = next; renderUI();
+    if (IS_NATIVE) window.DolbyNative.setPref('keepAlive', String(next));
+    else if (IS_KSU) ksuExec(`sh "${CTL}" set_prefs keep_alive=${next}`);
+    toast(next ? 'Always-On Keep-Alive ON' : 'Keep-Alive OFF');
+  };
+  $('autoEnableHpToggle').onclick = () => {
+    const next = state.autoEnableHp ? 0 : 1; buzz(12); state.autoEnableHp = next; renderUI();
+    if (IS_NATIVE) window.DolbyNative.setPref('autoEnableHp', String(next));
+    else if (IS_KSU) ksuExec(`sh "${CTL}" set_prefs auto_enable_hp=${next}`);
+    toast(next ? 'Auto-enable on HP/BT ON' : 'Auto-enable on HP/BT OFF');
+  };
+  $('batteryBtn').onclick = () => {
+    buzz(12);
+    if (IS_NATIVE && window.DolbyNative.requestIgnoreBattery) window.DolbyNative.requestIgnoreBattery();
+    else toast('Open App Info > Battery > Unrestricted');
   };
   $('hapticToggle').onclick = () => {
     state.haptics = state.haptics ? 0 : 1;

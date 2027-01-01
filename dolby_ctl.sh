@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v8.0.0 (Universal arm64) - Backend Controller
+# Dolby Atmos 64-bit Studio v9.0.0 (Universal arm64) - Backend Controller
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90 libswdap.so)
 # Developer: PikaBhau
 # Pure POSIX sh + awk (zero external deps on Android)
@@ -240,11 +240,14 @@ cmd_get_config() {
   boot_guard="$(read_cfg_var BOOT_GUARD 1)"
   live_reload="$(read_cfg_var LIVE_RELOAD 0)"
   safe_hr="$(read_cfg_var SAFE_HEADROOM 1)"
+  keep_alive="$(read_cfg_var KEEP_ALIVE 1)"
+  auto_hp="$(read_cfg_var AUTO_ENABLE_HP 0)"
+  sp_mode="$(read_cfg_var SPATIAL_MODE standard)"
   auto_switch="$(read_cfg_var AUTO_SWITCH 0)"
   dev_mem="$(read_cfg_var DEVICE_MEMORY 0)"
 
   cat <<EOF
-{"enabled":$enabled,"mode":"$mode","modeLabel":"$(mode_label "$mode")","profileId":$(mode_profile_id "$mode"),"endpoint":"$endpoint","bassEnable":$bass_en,"bassBoost":$bass_boost,"bassCutoff":$bass_cut,"virtualBass":$vbass,"virtEnable":$virt_en,"surroundBoost":$surr_boost,"surrDec":$surr_dec,"reverbSupp":$rev_supp,"volLevEnable":$vl_en,"volLevAmt":$vl_amt,"volmaxBoost":$vmax,"calibBoost":$calib,"dialogEnable":$dlg_en,"dialogAmt":$dlg_amt,"stereoWiden":$stereo_w,"ieqEnable":$ieq_en,"ieqPreset":$ieq_pre,"ieqAmt":$ieq_amt,"geqEnable":$geq_en,"geqCurve":"$geq_curve","streamMode":$stream_mode,"bootGuard":$boot_guard,"liveReload":$live_reload,"safeHeadroom":$safe_hr,"autoSwitch":$auto_switch,"deviceMemory":$dev_mem}
+{"enabled":$enabled,"mode":"$mode","modeLabel":"$(mode_label "$mode")","profileId":$(mode_profile_id "$mode"),"endpoint":"$endpoint","bassEnable":$bass_en,"bassBoost":$bass_boost,"bassCutoff":$bass_cut,"virtualBass":$vbass,"virtEnable":$virt_en,"surroundBoost":$surr_boost,"surrDec":$surr_dec,"reverbSupp":$rev_supp,"volLevEnable":$vl_en,"volLevAmt":$vl_amt,"volmaxBoost":$vmax,"calibBoost":$calib,"dialogEnable":$dlg_en,"dialogAmt":$dlg_amt,"stereoWiden":$stereo_w,"ieqEnable":$ieq_en,"ieqPreset":$ieq_pre,"ieqAmt":$ieq_amt,"geqEnable":$geq_en,"geqCurve":"$geq_curve","streamMode":$stream_mode,"bootGuard":$boot_guard,"liveReload":$live_reload,"safeHeadroom":$safe_hr,"keepAlive":$keep_alive,"autoEnableHp":$auto_hp,"spatialMode":"$sp_mode","autoSwitch":$auto_switch,"deviceMemory":$dev_mem}
 EOF
 }
 
@@ -281,7 +284,7 @@ cmd_status() {
   dev_mem="$(cat "$DEV_MEM_FILE" 2>/dev/null)"
   [ -z "$dev_mem" ] && dev_mem="{}"
 
-  printf '{"version":"8.0.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
+  printf '{"version":"9.0.0","dspBase":"Moto DAX3 3.8.5.20","developer":"PikaBhau","device":"%s","model":"%s","android":"%s","sdk":"%s","abi":"%s","selinux":"%s","metamodule":"%s","dmsPid":"%s","sysuiPid":"%s","afPid":"%s","effectsMounted":%s,"vintfActive":%s,"audioFlingerLoaded":%s,"qsInstalled":%s,"safeMode":%s,"bootAttempts":%s,"config":%s,"appProfiles":%s,"deviceMemoryMap":%s}\n' \
     "$(json_escape "$dev")" "$(json_escape "$model")" "$(json_escape "$rel")" "$(json_escape "$sdk")" \
     "$(json_escape "$abi")" "$(json_escape "$sel")" "$(json_escape "$meta")" "$(json_escape "$dms_pid")" \
     "$(json_escape "$sysui_pid")" "$(json_escape "$af_pid")" "$effects_ok" "$lshal_ok" "$af_ok" \
@@ -494,6 +497,9 @@ STREAM_MODE=$STREAM_MODE
 BOOT_GUARD=$BOOT_GUARD
 LIVE_RELOAD=$LIVE_RELOAD
 SAFE_HEADROOM=$SAFE_HEADROOM
+KEEP_ALIVE=$KEEP_ALIVE
+AUTO_ENABLE_HP=$AUTO_ENABLE_HP
+SPATIAL_MODE=$SPATIAL_MODE
 AUTO_SWITCH=$AUTO_SWITCH
 DEVICE_MEMORY=$DEVICE_MEMORY
 EOF
@@ -615,6 +621,9 @@ load_current_vars() {
   BOOT_GUARD="$(clamp_int "$(read_cfg_var BOOT_GUARD 1)" 0 1 1)"
   LIVE_RELOAD="$(clamp_int "$(read_cfg_var LIVE_RELOAD 0)" 0 1 0)"
   SAFE_HEADROOM="$(clamp_int "$(read_cfg_var SAFE_HEADROOM 1)" 0 1 1)"
+  KEEP_ALIVE="$(clamp_int "$(read_cfg_var KEEP_ALIVE 1)" 0 1 1)"
+  AUTO_ENABLE_HP="$(clamp_int "$(read_cfg_var AUTO_ENABLE_HP 0)" 0 1 0)"
+  SPATIAL_MODE="$(read_cfg_var SPATIAL_MODE standard)"
   AUTO_SWITCH="$(clamp_int "$(read_cfg_var AUTO_SWITCH 0)" 0 1 0)"
   DEVICE_MEMORY="$(clamp_int "$(read_cfg_var DEVICE_MEMORY 0)" 0 1 0)"
 }
@@ -652,6 +661,10 @@ cmd_apply() {
         GEQ_ENABLE) GEQ_ENABLE="$v" ;;
         GEQ_CURVE) GEQ_CURVE="$v" ;;
         STREAM_MODE) STREAM_MODE="$v" ;;
+        SAFE_HEADROOM) SAFE_HEADROOM="$v" ;;
+        KEEP_ALIVE) KEEP_ALIVE="$v" ;;
+        AUTO_ENABLE_HP) AUTO_ENABLE_HP="$v" ;;
+        SPATIAL_MODE) SPATIAL_MODE="$v" ;;
         BOOT_GUARD) BOOT_GUARD="$v" ;;
         LIVE_RELOAD) LIVE_RELOAD="$v" ;;
         AUTO_SWITCH) AUTO_SWITCH="$v" ;;
@@ -752,6 +765,9 @@ cmd_set_prefs() {
       device_memory=*) DEVICE_MEMORY="$(clamp_int "${1#*=}" 0 1 0)" ;;
       live_reload=*)   LIVE_RELOAD="$(clamp_int "${1#*=}" 0 1 0)" ;;
       safe_headroom=*) SAFE_HEADROOM="$(clamp_int "${1#*=}" 0 1 1)" ;;
+      keep_alive=*)    KEEP_ALIVE="$(clamp_int "${1#*=}" 0 1 1)" ;;
+      auto_enable_hp=*) AUTO_ENABLE_HP="$(clamp_int "${1#*=}" 0 1 0)" ;;
+      spatial_mode=*)  SPATIAL_MODE="${1#*=}" ;;
       stream_mode=*)   STREAM_MODE="$(clamp_int "${1#*=}" 0 2 0)" ;;
       boot_guard=*)    BOOT_GUARD="$(clamp_int "${1#*=}" 0 1 1)" ;;
       endpoint=*)      ENDPOINT="${1#*=}" ;;
@@ -875,14 +891,14 @@ cmd_install_qs() {
   fi
   if echo "$out" | grep -q "Success"; then
     appops set "$QS_PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true
-    echo '{"ok":true,"message":"Installed Dolby Atmos QS v8.0.0! Grant root once if prompted."}'
+    echo '{"ok":true,"message":"Installed Dolby Atmos QS v9.0.0! Grant root once if prompted."}'
   else
     printf '{"ok":false,"error":"%s"}\n' "$(json_escape "$out")"
   fi
 }
 
 cmd_diag() {
-  echo "=== Dolby Atmos 64-bit Studio v8.0.0 (Universal) Diagnostics ==="
+  echo "=== Dolby Atmos 64-bit Studio v9.0.0 (Universal) Diagnostics ==="
   echo "DSP Base : Moto Edge 30 Ultra DAX3_3.8.5.20_r1 (@ShadoV90)"
   echo "Dev      : PikaBhau"
   echo "Device   : $(getprop ro.product.model) ($(getprop ro.product.device))"
