@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_toggle">Toggle On/Off</string>
+    <string name="sc_dynamic">Dynamic</string>
+    <string name="sc_movie">Movie/Video</string>
+    <string name="sc_music">Music</string>
+    <string name="sc_bass">Bass Extreme</string>
+</resources>

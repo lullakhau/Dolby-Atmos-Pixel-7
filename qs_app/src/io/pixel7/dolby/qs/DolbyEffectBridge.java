@@ -255,6 +255,7 @@ final class DolbyEffectBridge {
             else if ("concert".equals(mode)) gainMb = 480;
             else if ("mood".equals(mode)) gainMb = 460;
             else if (gainMb < 250) gainMb = 380;
+            if (cfg.safeHeadroom == 1 && gainMb > 420) gainMb = 420;
 
             if (cfg.bassEnable) {
                 bassStr = Math.max(0, Math.min(1000, Math.round(cfg.bassBoost * 2.55f)));

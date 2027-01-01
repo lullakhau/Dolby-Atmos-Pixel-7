@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Dolby Atmos 64-bit Studio v7.0.0 (Universal) - service.sh
+# Dolby Atmos 64-bit Studio v8.0.0 (Universal) - service.sh
 # DSP Base: Moto Edge 30 Ultra (eqs) DAX3_3.8.5.20_r1 (@ShadoV90)
 # Developer: PikaBhau
 # SystemUI-Aware Anti-Bootloop Guard: NEVER kills audioserver on boot,
@@ -10,7 +10,7 @@ LOGFILE="$MODPATH/debug-service.log"
 BACKUP_DIR="/data/adb/dolby_pixel7_backup"
 BOOT_CNT_FILE="$BACKUP_DIR/.boot_attempts"
 QS_PKG="io.pixel7.dolby.qs"
-TARGET_VC=700
+TARGET_VC=800
 exec 2>"$LOGFILE"
 set -x
 

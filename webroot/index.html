@@ -952,6 +952,121 @@
   /* Switch thumb overshoot spring */
   .m3-switch .thumb { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.2s var(--ease), height 0.2s var(--ease), background 0.22s var(--ease); }
 
+
+  /* ── v8.0.0 Pro Studio Additions ── */
+  .ab-btn {
+    border: 1px solid rgba(11,33,76,0.18);
+    background: rgba(11,33,76,0.10);
+    color: var(--on-accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: transform 0.14s var(--ease), background 0.2s var(--ease);
+  }
+  .hero:not(.on) .ab-btn {
+    border-color: rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.07);
+    color: var(--text-sub);
+  }
+  .ab-btn:active { transform: scale(0.91); }
+  .ab-btn.comparing { background: #0B214C; color: #C9DCFF; }
+  .hero-pills { display: flex; align-items: center; gap: 6px; }
+
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .chip-btn {
+    border: 1px solid var(--divider);
+    background: var(--card-dim);
+    color: var(--text);
+    border-radius: 99px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.12s var(--ease);
+  }
+  .chip-btn:active { transform: scale(0.94); }
+  .chip-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-high);
+    border-radius: 14px;
+    padding: 10px 12px;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .preset-row-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .mini-btn {
+    border: none;
+    background: rgba(177,202,255,0.16);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn.danger { background: rgba(255,148,148,0.14); color: var(--err); }
+  .mini-btn:active { transform: scale(0.93); }
+  .inline-input-row { display: flex; gap: 8px; margin-top: 8px; }
+  .inline-input-row .search-inp { margin-bottom: 0; flex: 1; }
+  .backup-box {
+    width: 100%;
+    min-height: 92px;
+    border-radius: 14px;
+    border: 1px solid var(--divider);
+    background: #141317;
+    color: #D6E1F3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 10px;
+    resize: vertical;
+    user-select: text;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .backup-box:focus { border-color: var(--accent); }
+  .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn-pair .pill-btn { margin-top: 0; }
+  .timer-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--warn);
+    margin-left: 6px;
+  }
+  .wave-canvas-note {
+    font-size: 11px;
+    color: var(--text-sub);
+    text-align: center;
+    margin-top: 8px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
@@ -996,7 +1111,7 @@
             <path d="M0 2h6.8c5.5 0 9.6 4.4 9.6 10s-4.1 10-9.6 10H0V2zm36 0h-6.8c-5.5 0-9.6 4.4-9.6 10s4.1 10 9.6 10H36V2z"/>
           </svg>
         </div>
-        <span class="ipc-tag" id="engineBadge"><span class="ipc-dot"></span><span id="engineBadgeTxt">Gapless</span></span>
+        <div class="hero-pills"><button class="ab-btn" id="abBtn" title="Instant A/B Compare">A/B</button><span class="ipc-tag" id="engineBadge"><span class="ipc-dot"></span><span id="engineBadgeTxt">Gapless</span></span></div>
       </div>
 
       <div class="wave-wrap" id="waveWrap"></div>
@@ -1104,6 +1219,72 @@
       </div>
     </div>
 
+    <!-- Quick Tone Macros (Sculpt the 20-band EQ in 1 swipe) -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 17l5-5 4 4 7-8"/></svg>
+          </div>
+          <div class="section-title">Quick Tone Sculpt</div>
+        </div>
+        <button class="route-pill" id="resetMacroBtn" style="border:none;cursor:pointer">Neutral</button>
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Bass Punch</span><span class="slider-val" id="valMBass">0 dB</span></div>
+        <input type="range" class="m3-slider" id="slMBass" min="-6" max="8" step="1" value="0">
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Vocal Clarity</span><span class="slider-val" id="valMVocal">0 dB</span></div>
+        <input type="range" class="m3-slider" id="slMVocal" min="-6" max="8" step="1" value="0">
+      </div>
+      <div class="slider-block">
+        <div class="slider-top"><span>Air &amp; Treble</span><span class="slider-val" id="valMAir">0 dB</span></div>
+        <input type="range" class="m3-slider" id="slMAir" min="-6" max="8" step="1" value="0">
+      </div>
+    </div>
+
+    <!-- Custom Saved Presets -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM6 5h9v4H6V5z"/></svg>
+          </div>
+          <div class="section-title">My Presets</div>
+        </div>
+        <span class="route-pill" id="presetCountPill">0 saved</span>
+      </div>
+      <div class="inline-input-row">
+        <input class="search-inp" id="presetNameInp" placeholder="Preset name (e.g. My IEMs)" maxlength="28">
+        <button class="mini-btn" id="savePresetBtn" style="padding:0 14px;border-radius:14px">Save</button>
+      </div>
+      <div id="customPresetsList"></div>
+    </div>
+
+    <!-- Built-in Offline Audio Test Tones -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+          </div>
+          <div class="section-title">Sound Audition</div>
+        </div>
+        <button class="route-pill" id="stopToneBtn" style="border:none;cursor:pointer;display:none;color:var(--err);background:rgba(255,148,148,0.14)">Stop</button>
+      </div>
+      <div class="section-desc">Play offline test signals to hear ON/OFF bass, clarity &amp; stereo stage instantly.</div>
+      <div class="chip-grid" id="toneChips">
+        <button class="chip-btn" data-tone="sub">Sub-Bass 55Hz</button>
+        <button class="chip-btn" data-tone="punch">Punch 110Hz</button>
+        <button class="chip-btn" data-tone="vocal">Vocal 1kHz</button>
+        <button class="chip-btn" data-tone="air">Air 10kHz</button>
+        <button class="chip-btn" data-tone="pan">Stereo L/R</button>
+        <button class="chip-btn" data-tone="pink">Pink Noise</button>
+      </div>
+      <div class="wave-canvas-note" id="toneStatus">Tap any tone — then tap A/B or Power to compare</div>
+    </div>
+
     <div class="section-card">
       <div class="section-head">
         <div class="section-head-left">
@@ -1187,12 +1368,56 @@
         <div class="m3-switch" id="legacyReloadToggle"><div class="thumb"></div></div>
       </div>
       <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Safe Headroom Limiter</div>
+          <div class="toggle-sub">Gently caps max boost to protect small speakers from crackling at 100% volume.</div>
+        </div>
+        <div class="m3-switch on" id="safeHeadroomToggle"><div class="thumb"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Haptic Feedback</div>
+          <div class="toggle-sub">Crisp vibration tick on toggles, mode switches, and preset taps.</div>
+        </div>
+        <div class="m3-switch on" id="hapticToggle"><div class="thumb"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div style="padding:10px 0 4px">
+        <div class="toggle-title">Sleep / Auto-Off Timer <span class="timer-badge" id="sleepBadge"></span></div>
+        <div class="toggle-sub" style="margin-bottom:8px">Automatically turn Dolby Atmos off after listening.</div>
+        <div class="chip-grid" id="sleepChips">
+          <button class="chip-btn active" data-min="0">Off</button>
+          <button class="chip-btn" data-min="15">15m</button>
+          <button class="chip-btn" data-min="30">30m</button>
+          <button class="chip-btn" data-min="60">60m</button>
+        </div>
+      </div>
+      <div class="divider"></div>
 
       <button class="pill-btn secondary" id="reloadHalBtn">Force Reload Audio HAL (Apply XML)</button>
       <button class="pill-btn secondary" id="diagBtn">Run Live Diagnostics</button>
       <button class="pill-btn secondary" id="resetBtn">Reset to Dynamic Default</button>
       <button class="pill-btn secondary" id="rearmBtn" style="display:none;color:var(--warn)">Clear Safe Mode &amp; Re-Arm</button>
       <div class="diag-out" id="diagOut"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="head-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+          </div>
+          <div class="section-title">Backup &amp; Share</div>
+        </div>
+      </div>
+      <div class="section-desc">Export or import all settings, custom presets, per-app profiles &amp; device memory as JSON.</div>
+      <div class="btn-pair">
+        <button class="pill-btn secondary" id="exportBtn">Export JSON</button>
+        <button class="pill-btn secondary" id="importBtn">Import JSON</button>
+      </div>
+      <button class="pill-btn secondary" id="copyDiagBtn" style="margin-top:8px">Copy Diagnostic Report</button>
     </div>
 
     <div class="section-card">
@@ -1212,7 +1437,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">Developed by PikaBhau</div>
-        <div class="dev-meta">Dolby Atmos 64-bit Studio v7.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
+        <div class="dev-meta">Dolby Atmos 64-bit Studio v8.0.0<br>Universal 64-bit (arm64-v8a) · Android 11–16+ · HIDL Audio</div>
       </div>
     </div>
   </section>
@@ -1247,7 +1472,7 @@
       <div class="dev-avatar">P</div>
       <div>
         <div class="dev-name">PikaBhau</div>
-        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v7.0.0</div>
+        <div class="dev-meta">Lead Developer &amp; Audio Tuner<br>Dolby Atmos 64-bit Studio v8.0.0</div>
       </div>
     </div>
     <div style="font-size:13px;color:var(--text-sub);line-height:1.55;margin-bottom:10px">
@@ -1257,6 +1482,23 @@
       <b style="color:var(--text)">DSP Base:</b> DAX3 3.8.5.20 (Moto Edge 30 Ultra @ShadoV90 64-bit) + Live Punch FX Engine
     </div>
     <button class="pill-btn" onclick="closeModal('infoModal')">Done</button>
+  </div>
+</div>
+
+<!-- Backup / Import Modal -->
+<div class="backdrop" id="backupModal">
+  <div class="sheet" style="max-width:480px">
+    <div class="sheet-head">
+      <div class="sheet-title" id="backupTitle">Backup Settings</div>
+      <button class="icon-btn" onclick="closeModal('backupModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <textarea class="backup-box" id="backupBox" placeholder="Paste exported JSON here..."></textarea>
+    <div class="btn-pair">
+      <button class="pill-btn secondary" id="copyBackupBtn">Copy</button>
+      <button class="pill-btn" id="applyBackupBtn">Apply Import</button>
+    </div>
   </div>
 </div>
 
@@ -1343,7 +1585,9 @@
     geqCurve: PRESETS.dynamic.geq.slice(),
     autoSwitch: 0, deviceMemory: 0, liveReload: 0,
     route: 'Speaker', bridgeActive: false,
+    safeHeadroom: 1, haptics: 1,
     appProfiles: {},
+    customPresets: [],
     installedApps: [],
     status: {}
   };
@@ -1494,6 +1738,9 @@
     setSwitch($('autoSwitchToggle'), state.autoSwitch === 1);
     setSwitch($('devMemToggle'), state.deviceMemory === 1);
     setSwitch($('legacyReloadToggle'), state.liveReload === 1);
+    setSwitch($('safeHeadroomToggle'), state.safeHeadroom === 1);
+    setSwitch($('hapticToggle'), state.haptics === 1);
+    renderCustomPresets();
     const cnt = Object.keys(state.appProfiles || {}).length;
     $('appCountPill').textContent = cnt === 1 ? '1 app' : `${cnt} apps`;
 
@@ -1516,7 +1763,7 @@
     buildEqBars();
 
     // Settings tab
-    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v7.0.0)' : 'Install Dolby Atmos QS App');
+    $('qsActionBtn').textContent = IS_NATIVE ? 'Add Dolby Tile to Quick Settings' : (state.status.qsInstalled ? 'Update Dolby Atmos QS App (v8.0.0)' : 'Install Dolby Atmos QS App');
     $('rearmBtn').style.display = state.status.safeMode ? 'flex' : 'none';
     renderStats();
   }
@@ -1584,6 +1831,8 @@
     if (c.autoSwitch !== undefined) state.autoSwitch = (+c.autoSwitch || c.autoSwitch === true) ? 1 : 0;
     if (c.deviceMemory !== undefined) state.deviceMemory = (+c.deviceMemory || c.deviceMemory === true) ? 1 : 0;
     if (c.liveReload !== undefined) state.liveReload = (+c.liveReload || c.liveReload === true) ? 1 : 0;
+    if (c.safeHeadroom !== undefined) state.safeHeadroom = (+c.safeHeadroom || c.safeHeadroom === true) ? 1 : 0;
+    if (c.haptics !== undefined) state.haptics = (+c.haptics || c.haptics === true) ? 1 : 0;
     if (j.appProfiles && typeof j.appProfiles === 'object') state.appProfiles = j.appProfiles;
     buildWave(state.mode);
   }
@@ -1843,7 +2092,7 @@
       const r = await ksuExec(`sh "${CTL}" diag`);
       out.textContent = r.stdout || r.stderr || 'No output';
     } else {
-      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v7.0.0';
+      out.textContent = 'Preview Mode — Developer: PikaBhau · Dolby Atmos Studio v8.0.0';
     }
   };
   $('resetBtn').onclick = async () => {
@@ -1874,6 +2123,321 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
   });
+
+
+  // ── v8.0.0 Studio Pro Features: Haptics, A/B, Tone Macros, Custom Presets, Test Tones, Sleep Timer, Backup ──
+  function buzz(ms) {
+    if (state.haptics !== 1) return;
+    try {
+      if (IS_NATIVE && window.DolbyNative.haptic) window.DolbyNative.haptic();
+      else if (navigator.vibrate) navigator.vibrate(ms || 12);
+    } catch (e) {}
+  }
+
+  // Load saved custom presets (native/localStorage fallback)
+  try {
+    const rawP = localStorage.getItem('dolby_custom_presets_v8');
+    if (rawP) state.customPresets = JSON.parse(rawP) || [];
+    const rawH = localStorage.getItem('dolby_haptics_v8');
+    if (rawH !== null) state.haptics = +rawH;
+  } catch (e) {}
+
+  function persistCustomPresets() {
+    try { localStorage.setItem('dolby_custom_presets_v8', JSON.stringify(state.customPresets)); } catch (e) {}
+    if (IS_NATIVE && window.DolbyNative.saveCustomPresets) {
+      try { window.DolbyNative.saveCustomPresets(JSON.stringify(state.customPresets)); } catch (e) {}
+    }
+  }
+
+  function renderCustomPresets() {
+    const list = state.customPresets || [];
+    $('presetCountPill').textContent = list.length === 1 ? '1 saved' : `${list.length} saved`;
+    const box = $('customPresetsList');
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:10px 2px 2px">No custom presets yet — dial in your EQ and save it above!</div>';
+      return;
+    }
+    box.innerHTML = list.map((p, idx) => `
+      <div class="preset-row">
+        <div class="preset-row-name" data-load="${idx}">${p.name}</div>
+        <button class="mini-btn" data-load="${idx}">Load</button>
+        <button class="mini-btn danger" data-del="${idx}">Del</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-load]').forEach(el => {
+      el.onclick = () => {
+        const p = state.customPresets[+el.dataset.load];
+        if (!p) return;
+        buzz(14);
+        Object.assign(state, {
+          enabled: 1, mode: 'custom', endpoint: p.endpoint || 'both',
+          bassEnable: !!p.bassEnable, bassBoost: +p.bassBoost, virtualBass: !!p.virtualBass,
+          virtEnable: !!p.virtEnable, stereoWiden: +p.stereoWiden,
+          dialogEnable: !!p.dialogEnable, dialogAmt: +p.dialogAmt,
+          volLevEnable: !!p.volLevEnable, calibBoost: +p.calibBoost,
+          ieqPreset: +p.ieqPreset, geqCurve: (p.geqCurve || []).slice(0, 20)
+        });
+        buildWave('custom');
+        renderUI();
+        applyCustom();
+        toast(`Loaded "${p.name}"`);
+      };
+    });
+    box.querySelectorAll('[data-del]').forEach(el => {
+      el.onclick = () => {
+        const i = +el.dataset.del;
+        const name = state.customPresets[i]?.name || 'Preset';
+        state.customPresets.splice(i, 1);
+        persistCustomPresets();
+        renderCustomPresets();
+        buzz(10);
+        toast(`Deleted "${name}"`);
+      };
+    });
+  }
+
+  $('savePresetBtn').onclick = () => {
+    const name = ($('presetNameInp').value || '').trim();
+    if (!name) { toast('Enter a preset name first'); return; }
+    const entry = {
+      name, endpoint: state.endpoint, bassEnable: state.bassEnable, bassBoost: state.bassBoost,
+      virtualBass: state.virtualBass, virtEnable: state.virtEnable, stereoWiden: state.stereoWiden,
+      dialogEnable: state.dialogEnable, dialogAmt: state.dialogAmt, volLevEnable: state.volLevEnable,
+      calibBoost: state.calibBoost, ieqPreset: state.ieqPreset, geqCurve: state.geqCurve.slice()
+    };
+    const existing = state.customPresets.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    if (existing >= 0) state.customPresets[existing] = entry;
+    else state.customPresets.push(entry);
+    $('presetNameInp').value = '';
+    persistCustomPresets();
+    renderCustomPresets();
+    buzz(16);
+    toast(`Saved "${name}"`);
+  };
+
+  // Instant A/B Compare button
+  let abBase = null;
+  $('abBtn').onclick = (e) => {
+    e.stopPropagation();
+    buzz(16);
+    if (abBase === null) abBase = state.enabled;
+    togglePower();
+    $('abBtn').classList.toggle('comparing', state.enabled !== abBase);
+    triggerPulse($('abBtn'), 'pop-anim');
+  };
+
+  // Quick Tone Sculpt Macro Sliders (Bass / Vocal / Air)
+  let macroBase = null;
+  let macroState = { bass: 0, vocal: 0, air: 0 };
+  function applyMacros() {
+    if (!macroBase) macroBase = state.geqCurve.slice();
+    const out = macroBase.slice();
+    for (let i = 0; i < 20; i++) {
+      let delta = 0;
+      if (i <= 4) delta += macroState.bass * (1 - i * 0.16) * 16;
+      if (i >= 7 && i <= 12) delta += macroState.vocal * (1 - Math.abs(i - 9.5) * 0.22) * 16;
+      if (i >= 14) delta += macroState.air * ((i - 13) / 6) * 16;
+      out[i] = Math.max(-192, Math.min(192, Math.round(out[i] + delta)));
+    }
+    state.geqCurve = out;
+    state.mode = 'custom';
+    buildEqBars();
+  }
+  $('slMBass').oninput = e => { macroState.bass = +e.target.value; $('valMBass').textContent = (macroState.bass > 0 ? '+' : '') + macroState.bass + ' dB'; applyMacros(); };
+  $('slMVocal').oninput = e => { macroState.vocal = +e.target.value; $('valMVocal').textContent = (macroState.vocal > 0 ? '+' : '') + macroState.vocal + ' dB'; applyMacros(); };
+  $('slMAir').oninput = e => { macroState.air = +e.target.value; $('valMAir').textContent = (macroState.air > 0 ? '+' : '') + macroState.air + ' dB'; applyMacros(); };
+  $('resetMacroBtn').onclick = () => {
+    macroBase = null; macroState = { bass: 0, vocal: 0, air: 0 };
+    $('slMBass').value = $('slMVocal').value = $('slMAir').value = 0;
+    $('valMBass').textContent = $('valMVocal').textContent = $('valMAir').textContent = '0 dB';
+    buzz(10); toast('Tone sculpt reset');
+  };
+
+  // Offline Web Audio API Test Tone Generator (zero files, zero permissions!)
+  let audioCtx = null, activeNodes = [], panTimer = null;
+  function stopTone() {
+    clearInterval(panTimer); panTimer = null;
+    activeNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (e) {} });
+    activeNodes = [];
+    document.querySelectorAll('#toneChips .chip-btn').forEach(b => b.classList.remove('active'));
+    $('stopToneBtn').style.display = 'none';
+    $('toneStatus').textContent = 'Tap any tone — then tap A/B or Power to compare';
+  }
+  function playTone(kind, btn) {
+    stopTone();
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.22;
+      gain.connect(audioCtx.destination);
+      activeNodes.push(gain);
+
+      if (kind === 'pink') {
+        const len = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+        for (let i=0;i<len;i++){
+          const w = Math.random()*2-1;
+          b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520;
+          b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+          d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.04; b6=w*0.115926;
+        }
+        const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain); src.start();
+        activeNodes.push(src);
+      } else {
+        const osc = audioCtx.createOscillator();
+        const freqs = { sub: 55, punch: 110, vocal: 1000, air: 10000, pan: 392 };
+        osc.type = kind === 'punch' ? 'triangle' : 'sine';
+        osc.frequency.value = freqs[kind] || 440;
+        if (kind === 'air') gain.gain.value = 0.08;
+        if (kind === 'pan' && audioCtx.createStereoPanner) {
+          const pan = audioCtx.createStereoPanner();
+          pan.pan.value = -1;
+          osc.connect(pan); pan.connect(gain);
+          activeNodes.push(pan);
+          let dir = 1;
+          panTimer = setInterval(() => {
+            pan.pan.setTargetAtTime(dir, audioCtx.currentTime, 0.12);
+            dir = -dir;
+          }, 950);
+        } else {
+          osc.connect(gain);
+        }
+        osc.start();
+        activeNodes.push(osc);
+      }
+      btn.classList.add('active');
+      $('stopToneBtn').style.display = 'inline-flex';
+      $('toneStatus').textContent = `Playing ${btn.textContent} — switch Dolby ON/OFF to hear the difference!`;
+      buzz(12);
+    } catch (e) { toast('Audio test unavailable in this WebView'); }
+  }
+  document.querySelectorAll('#toneChips .chip-btn').forEach(b => {
+    b.onclick = () => b.classList.contains('active') ? stopTone() : playTone(b.dataset.tone, b);
+  });
+  $('stopToneBtn').onclick = () => stopTone();
+
+  // Safe Headroom & Haptics toggles
+  $('safeHeadroomToggle').onclick = () => {
+    const next = state.safeHeadroom ? 0 : 1;
+    buzz(12);
+    state.safeHeadroom = next;
+    setSwitch($('safeHeadroomToggle'), next === 1);
+    if (IS_NATIVE) window.DolbyNative.setPref('safeHeadroom', String(next));
+    else if (IS_KSU) ksuExec(`sh "${CTL}" set_prefs safe_headroom=${next}`);
+    toast(next ? 'Safe Headroom ON' : 'Full Uncapped Boost');
+  };
+  $('hapticToggle').onclick = () => {
+    state.haptics = state.haptics ? 0 : 1;
+    try { localStorage.setItem('dolby_haptics_v8', String(state.haptics)); } catch (e) {}
+    setSwitch($('hapticToggle'), state.haptics === 1);
+    if (state.haptics) buzz(18);
+    toast(state.haptics ? 'Haptics ON' : 'Haptics OFF');
+  };
+
+  // Sleep / Auto-Off Timer
+  let sleepInterval = null, sleepEnd = 0;
+  function updateSleepUI() {
+    if (!sleepEnd) { $('sleepBadge').textContent = ''; return; }
+    const rem = Math.max(0, sleepEnd - Date.now());
+    if (rem <= 0) {
+      clearInterval(sleepInterval); sleepInterval = null; sleepEnd = 0;
+      $('sleepBadge').textContent = '';
+      document.querySelectorAll('#sleepChips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.min === '0'));
+      if (state.enabled === 1) { togglePower(); toast('Sleep timer: Dolby Atmos turned Off'); }
+      return;
+    }
+    const mins = Math.ceil(rem / 60000);
+    $('sleepBadge').textContent = `· ${mins}m left`;
+  }
+  document.querySelectorAll('#sleepChips .chip-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#sleepChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      clearInterval(sleepInterval); sleepInterval = null;
+      const m = +btn.dataset.min;
+      buzz(12);
+      if (m > 0) {
+        sleepEnd = Date.now() + m * 60000;
+        sleepInterval = setInterval(updateSleepUI, 10000);
+        updateSleepUI();
+        toast(`Sleep timer set: ${m} min`);
+      } else {
+        sleepEnd = 0;
+        $('sleepBadge').textContent = '';
+        toast('Sleep timer off');
+      }
+    };
+  });
+
+  // Export / Import Backup & Copy Diagnostic Report
+  function buildBackupJson() {
+    return JSON.stringify({
+      format: 'dolby_atmos_studio_v8',
+      developer: 'PikaBhau',
+      config: {
+        enabled: state.enabled, mode: state.mode, endpoint: state.endpoint,
+        bassEnable: state.bassEnable, bassBoost: state.bassBoost, virtualBass: state.virtualBass,
+        virtEnable: state.virtEnable, stereoWiden: state.stereoWiden,
+        dialogEnable: state.dialogEnable, dialogAmt: state.dialogAmt,
+        volLevEnable: state.volLevEnable, calibBoost: state.calibBoost,
+        ieqPreset: state.ieqPreset, geqCurve: state.geqCurve,
+        safeHeadroom: state.safeHeadroom, autoSwitch: state.autoSwitch, deviceMemory: state.deviceMemory
+      },
+      customPresets: state.customPresets,
+      appProfiles: state.appProfiles
+    }, null, 2);
+  }
+  $('exportBtn').onclick = () => {
+    $('backupTitle').textContent = 'Export Backup (JSON)';
+    $('backupBox').value = buildBackupJson();
+    $('applyBackupBtn').style.display = 'none';
+    openModal('backupModal');
+    buzz(10);
+  };
+  $('importBtn').onclick = () => {
+    $('backupTitle').textContent = 'Import Backup (JSON)';
+    $('backupBox').value = '';
+    $('applyBackupBtn').style.display = 'flex';
+    openModal('backupModal');
+    buzz(10);
+  };
+  $('copyBackupBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText($('backupBox').value); toast('Copied to clipboard'); }
+    catch (e) { $('backupBox').select(); toast('Select & copy text'); }
+  };
+  $('applyBackupBtn').onclick = () => {
+    try {
+      const d = JSON.parse($('backupBox').value);
+      if (d.config) Object.assign(state, d.config);
+      if (Array.isArray(d.customPresets)) { state.customPresets = d.customPresets; persistCustomPresets(); }
+      if (d.appProfiles && typeof d.appProfiles === 'object') {
+        state.appProfiles = d.appProfiles;
+        if (IS_NATIVE) window.DolbyNative.saveAppProfiles(JSON.stringify(state.appProfiles));
+      }
+      buildWave(state.mode);
+      renderUI();
+      applyCustom();
+      closeModal('backupModal');
+      buzz(18);
+      toast('Backup imported!');
+    } catch (e) { toast('Invalid JSON backup'); }
+  };
+  $('copyDiagBtn').onclick = async () => {
+    let txt = $('diagOut').textContent;
+    if (!txt || txt.length < 15) {
+      $('diagBtn').click();
+      await new Promise(r => setTimeout(r, 350));
+      txt = $('diagOut').textContent;
+    }
+    try { await navigator.clipboard.writeText(txt); toast('Diagnostics copied'); }
+    catch (e) { toast('Run diagnostics first & select text'); }
+  };
+  // Also vibrate on mode selection
+  const _origSelect = selectMode;
+  selectMode = async (m) => { buzz(12); return _origSelect(m); };
 
   renderUI();
   loadState();

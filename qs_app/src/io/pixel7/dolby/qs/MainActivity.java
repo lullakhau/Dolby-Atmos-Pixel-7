@@ -49,7 +49,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 
 /**
- * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v7.0.0.
+ * Unbreakable Material 3 Expressive Companion App for Dolby Atmos 64-bit Studio v8.0.0.
  * - Sets content view BEFORE touching WindowInsetsController.
  * - Defers AudioEffect attach (with native JNI crash guard) so UI always opens in < 100 ms.
  * - Falls back to a sleek native dark Material 3 UI if WebView ever throws on any Android 16 ROM.
@@ -118,7 +118,8 @@ public class MainActivity extends Activity {
                 return insets;
             });
 
-            setContentView(webView);
+            handleShortcutIntent(getIntent());
+        setContentView(webView);
             webView.loadUrl("file:///android_asset/index.html");
             webOk = true;
         } catch (Throwable t) {
@@ -159,6 +160,37 @@ public class MainActivity extends Activity {
                 saveCrash("DeferredDSP", t);
             }
         }), 350);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShortcutIntent(intent);
+        if (webView != null) {
+            try { webView.evaluateJavascript("window.__dolbyOnNativeUpdate&&window.__dolbyOnNativeUpdate()", null); } catch (Throwable ignored) {}
+        }
+    }
+
+    private void handleShortcutIntent(Intent intent) {
+        if (intent == null) return;
+        String act = intent.getStringExtra("shortcut_action");
+        if (act == null || act.isEmpty()) return;
+        intent.removeExtra("shortcut_action");
+        try {
+            ProfileStore.Config cfg = ProfileStore.load(this);
+            if ("toggle".equals(act)) {
+                cfg.enabled = cfg.enabled == 1 ? 0 : 1;
+            } else {
+                ProfileStore.applyPreset(cfg, act);
+                cfg.enabled = 1;
+            }
+            ProfileStore.save(this, cfg);
+            DolbyEffectBridge.applyConfig(this, cfg);
+            DolbyTileService.requestRefresh(this);
+            ProfileStore.syncToModuleAsync(cfg);
+            Toast.makeText(this, cfg.enabled == 1 ? ("Dolby Atmos: " + ProfileStore.modeLabel(cfg.mode)) : "Dolby Atmos: Off", Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -206,7 +238,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("v7.0.0 · Developer: PikaBhau · Native Safe Mode");
+        sub.setText("v8.0.0 · Developer: PikaBhau · Native Safe Mode");
         sub.setTextColor(Color.parseColor("#AAA59F"));
         sub.setTextSize(13);
         sub.setPadding(0, dp(2), 0, dp(18));
@@ -331,7 +363,7 @@ public class MainActivity extends Activity {
             String routeKey = ProfileStore.currentRouteKey(MainActivity.this);
             JSONObject root = new JSONObject();
             try {
-                root.put("version", "7.0.0");
+                root.put("version", "8.0.0");
                 root.put("dspBase", "Moto DAX3 3.8.5.20");
                 root.put("developer", "PikaBhau");
                 root.put("device", Build.DEVICE);
@@ -454,6 +486,9 @@ public class MainActivity extends Activity {
                 }
             } else if ("liveReload".equals(key)) {
                 cfg.liveReload = iv;
+            } else if ("safeHeadroom".equals(key)) {
+                cfg.safeHeadroom = iv;
+                DolbyEffectBridge.applyConfig(MainActivity.this, cfg);
             }
             ProfileStore.save(MainActivity.this, cfg);
             ProfileStore.syncToModuleAsync(cfg);
@@ -494,6 +529,23 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 return "[]";
             }
+        }
+
+        @JavascriptInterface
+        public void haptic() {
+            mainHandler.post(() -> {
+                try {
+                    View v = webView != null ? webView : getWindow().getDecorView();
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void saveCustomPresets(String json) {
+            try {
+                ProfileStore.prefs(MainActivity.this).edit().putString("customPresets", json).apply();
+            } catch (Throwable ignored) {}
         }
 
         @JavascriptInterface

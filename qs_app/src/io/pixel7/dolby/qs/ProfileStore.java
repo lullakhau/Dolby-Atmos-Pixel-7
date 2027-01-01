@@ -36,6 +36,7 @@ final class ProfileStore {
         int autoSwitch = 0;
         int deviceMemory = 0;
         int liveReload = 0;
+        int safeHeadroom = 1;
 
         JSONObject toJson() {
             JSONObject o = new JSONObject();
@@ -60,6 +61,7 @@ final class ProfileStore {
                 o.put("autoSwitch", autoSwitch);
                 o.put("deviceMemory", deviceMemory);
                 o.put("liveReload", liveReload);
+                o.put("safeHeadroom", safeHeadroom);
             } catch (Throwable ignored) {}
             return o;
         }
@@ -224,6 +226,7 @@ final class ProfileStore {
         c.autoSwitch = p.getInt("autoSwitch", 0);
         c.deviceMemory = p.getInt("deviceMemory", 0);
         c.liveReload = p.getInt("liveReload", 0);
+        c.safeHeadroom = p.getInt("safeHeadroom", 1);
         return c;
     }
 
@@ -247,6 +250,7 @@ final class ProfileStore {
             .putInt("autoSwitch", c.autoSwitch)
             .putInt("deviceMemory", c.deviceMemory)
             .putInt("liveReload", c.liveReload)
+            .putInt("safeHeadroom", c.safeHeadroom)
             .apply();
     }
 
@@ -307,7 +311,8 @@ final class ProfileStore {
             "GEQ_CURVE=" + joinIntArray(c.geqCurve) + "\n" +
             "AUTO_SWITCH=" + c.autoSwitch + "\n" +
             "DEVICE_MEMORY=" + c.deviceMemory + "\n" +
-            "LIVE_RELOAD=" + c.liveReload + "\n";
+            "LIVE_RELOAD=" + c.liveReload + "\n" +
+            "SAFE_HEADROOM=" + c.safeHeadroom + "\n";
 
         DISK_EXEC.execute(() -> {
             // Update module config.env & dax-default.xml silently for reboot persistence — NEVER restarts audioserver!

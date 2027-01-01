@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="toggle_dolby"
+        android:enabled="true"
+        android:icon="@drawable/ic_dolby_tile"
+        android:shortcutShortLabel="@string/sc_toggle">
+        <intent
+            android:action="io.pixel7.dolby.qs.SHORTCUT"
+            android:targetPackage="io.pixel7.dolby.qs"
+            android:targetClass="io.pixel7.dolby.qs.MainActivity">
+            <extra android:name="shortcut_action" android:value="toggle" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="mode_dynamic"
+        android:enabled="true"
+        android:icon="@drawable/ic_dolby_tile"
+        android:shortcutShortLabel="@string/sc_dynamic">
+        <intent
+            android:action="io.pixel7.dolby.qs.SHORTCUT"
+            android:targetPackage="io.pixel7.dolby.qs"
+            android:targetClass="io.pixel7.dolby.qs.MainActivity">
+            <extra android:name="shortcut_action" android:value="dynamic" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="mode_movie"
+        android:enabled="true"
+        android:icon="@drawable/ic_dolby_tile"
+        android:shortcutShortLabel="@string/sc_movie">
+        <intent
+            android:action="io.pixel7.dolby.qs.SHORTCUT"
+            android:targetPackage="io.pixel7.dolby.qs"
+            android:targetClass="io.pixel7.dolby.qs.MainActivity">
+            <extra android:name="shortcut_action" android:value="movie" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="mode_music"
+        android:enabled="true"
+        android:icon="@drawable/ic_dolby_tile"
+        android:shortcutShortLabel="@string/sc_music">
+        <intent
+            android:action="io.pixel7.dolby.qs.SHORTCUT"
+            android:targetPackage="io.pixel7.dolby.qs"
+            android:targetClass="io.pixel7.dolby.qs.MainActivity">
+            <extra android:name="shortcut_action" android:value="music" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="mode_bass"
+        android:enabled="true"
+        android:icon="@drawable/ic_dolby_tile"
+        android:shortcutShortLabel="@string/sc_bass">
+        <intent
+            android:action="io.pixel7.dolby.qs.SHORTCUT"
+            android:targetPackage="io.pixel7.dolby.qs"
+            android:targetClass="io.pixel7.dolby.qs.MainActivity">
+            <extra android:name="shortcut_action" android:value="bass" />
+        </intent>
+    </shortcut>
+</shortcuts>
